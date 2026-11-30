@@ -200,6 +200,21 @@ function trailingCount(text: string): number | null {
 }
 
 /** @internal Used by tests. */
+/**
+ * TL Points follow the account's locale: "2,750.50", "12,50", "1.234,56" or
+ * "2 750,50" (space, no-break space or narrow no-break space as thousands
+ * separator). A comma followed by one or two digits is a decimal comma; any
+ * other comma is a thousands separator.
+ * @internal Exported for tests.
+ */
+export function parseTlPoints(raw: string): number {
+  const s = raw.replace(/[\s\u00a0\u202f']/g, "")
+  if (/^(?:\d{1,3}(?:\.\d{3})+|\d+),\d{1,2}$/.test(s)) {
+    return Number.parseFloat(s.replace(/\./g, "").replace(",", "."))
+  }
+  return Number.parseFloat(s.replace(/,/g, ""))
+}
+
 export function parseTlProfile(html: string, username: string, hostname: string): TrackerStats {
   if (html.includes("/user/account/login")) {
     throw new SessionExpiredError("Session expired. TorrentLeech cookies need to be refreshed")
@@ -256,9 +271,9 @@ export function parseTlProfile(html: string, username: string, hostname: string)
   let seedbonus: number | null = null
   const pointsText =
     textAfterNode(doc, ".total-TL-points") ||
-    ((doc.textContent ?? "").match(/TL Points:\s*([\d,.]+)/i)?.[1] ?? "")
+    ((doc.textContent ?? "").match(/TL Points:\s*(\d[\d,.' \u00a0\u202f]*\d|\d)/i)?.[1] ?? "")
   if (pointsText) {
-    const parsed = Number.parseFloat(pointsText.replace(/,/g, ""))
+    const parsed = parseTlPoints(pointsText)
     if (Number.isFinite(parsed)) seedbonus = parsed
   }
 
