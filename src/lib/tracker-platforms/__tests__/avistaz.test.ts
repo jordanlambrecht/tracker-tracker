@@ -113,6 +113,22 @@ describe("parseAvistazProfile", () => {
     expect(stats.hitAndRuns).toBe(0)
   })
 
+  it("reads a ratio bar laid out as div.d-inline-block cells, as ExoticaZ does", () => {
+    const divBar = RATIO_BAR_HTML.replace(/<ul\b[^>]*>/g, "<div>")
+      .replace(/<\/ul>/g, "</div>")
+      .replace(/<li\b/g, '<div class="d-inline-block"')
+      .replace(/<\/li>/g, "</div>")
+    const expected = parseAvistazProfile(FULL_PAGE, "testuser", "exoticaz.to")
+    const stats = parseAvistazProfile(
+      FULL_PAGE.replace(RATIO_BAR_HTML, divBar),
+      "testuser",
+      "exoticaz.to"
+    )
+    expect(stats.uploadedBytes).toBe(expected.uploadedBytes)
+    expect(stats.downloadedBytes).toBe(expected.downloadedBytes)
+    expect(stats.username).toBe(expected.username)
+  })
+
   it("extracts remoteUserId from profile table", () => {
     const stats = parseAvistazProfile(FULL_PAGE, "testuser", "avistaz.to")
     expect(stats.remoteUserId).toBe(100200)
