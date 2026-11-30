@@ -363,6 +363,25 @@ export const CREDENTIAL_FORMS = {
       },
     },
   },
+  torrenttrader: {
+    kind: "cookies",
+    example: "uid=123; pass=abc123",
+    extraCookieNames: ["uid", "pass", "PHPSESSID"],
+    hidesJoinDate: true,
+    dialog: {
+      secret: {
+        label: "Browser Cookies",
+        tooltip:
+          "TorrentTrader has no stats API. Copy the full Cookie header (uid and pass) from any logged-in request.",
+        placeholder: "uid=123; pass=abc123",
+        rows: 3,
+      },
+    },
+    sheet: {
+      secret: { label: "Browser Cookies" },
+    },
+  },
+  milkie: tokenForm("Your Milkie API key (Settings > API)"),
 } satisfies Record<PlatformType, CredentialForm>
 
 /**
