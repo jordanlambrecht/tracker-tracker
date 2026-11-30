@@ -39,6 +39,8 @@ const CREDENTIALS: Record<string, string> = {
   retrotoon: cookieBlob(),
   torrentleech: JSON.stringify({ username: "someone", password: CANARY }),
   digitalcore: JSON.stringify({ uid: "54321", pass: CANARY }),
+  torrenttrader: cookieBlob(),
+  milkie: CANARY,
   luminance: JSON.stringify({ username: "someone", password: CANARY }),
 }
 
