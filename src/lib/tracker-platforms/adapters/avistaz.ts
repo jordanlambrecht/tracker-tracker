@@ -147,11 +147,19 @@ export function parseAvistazProfile(
     )
   }
 
-  const items = Array.from(ratioBar.querySelectorAll("ul.list-inline > li"))
+  const listItems = Array.from(ratioBar.querySelectorAll("ul.list-inline > li"))
+  // ExoticaZ (BS4) lays the bar out as div.d-inline-block cells, not a list.
+  const items = listItems.length
+    ? listItems
+    : Array.from(ratioBar.querySelectorAll("div.d-inline-block"))
+  const userGroups = ratioBar.querySelectorAll("span.user-group")
 
   // Username: BS3 uses span.badge-user in the ratio bar, BS5 omits it.
   // Fall back to the username passed from credentials.
-  const parsedUsername = ratioBar.querySelector("span.badge-user")?.textContent?.trim() ?? username
+  const parsedUsername =
+    ratioBar.querySelector("span.badge-user")?.textContent?.trim() ??
+    userGroups[0]?.textContent?.trim() ??
+    username
 
   // Group: BS3 has two badge-user spans (username, group) in the ratio bar.
   // BS5 puts the group in a separate badge element elsewhere on the page.
@@ -159,7 +167,10 @@ export function parseAvistazProfile(
   const groupEl =
     groupSpans.length >= 2
       ? groupSpans[1]
-      : doc.querySelector(".badge.bg-secondary-lt, .badge-extra.badge-sm")
+      : userGroups.length >= 2
+        ? userGroups[1]
+        : (doc.querySelector('a[aria-label="Open user menu"] .small.text-muted') ??
+          doc.querySelector(".badge.bg-secondary-lt, .badge-extra.badge-sm"))
   const group = groupEl?.textContent?.trim() || null
 
   // Upload / download / seeding / leeching / bonus from tooltip-titled items
