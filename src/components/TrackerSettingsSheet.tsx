@@ -175,6 +175,7 @@ function TrackerSettingsSheet({ open, tracker, onClose, onUpdated }: TrackerSett
   const credentialForm = credentialFormFor({
     platform: tracker.platformType,
     gazelleEnrich: registryEntry?.gazelleEnrich,
+    tokenPlaceholder: registryEntry?.tokenPlaceholder,
   })
 
   const setCredentialField = useCallback((field: keyof CredentialValues, value: string) => {

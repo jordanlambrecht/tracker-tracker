@@ -12,6 +12,10 @@ export const speedapp: TrackerRegistryEntry = {
 
   platform: "apime",
   apiPath: "/api/me",
+  // Only a personal token (Settings > API tokens) with the "Read basic profile
+  // info" (profile.basic) scope reaches /api/me. A token from the older
+  // /api/login flow only reaches the torrent endpoints and gets a 403.
+  tokenPlaceholder: "Personal API token (Settings > API tokens) with Read basic profile info",
 
   specialty: "General",
   contentCategories: [

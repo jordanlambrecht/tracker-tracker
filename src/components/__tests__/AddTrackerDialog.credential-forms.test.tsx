@@ -171,3 +171,28 @@ describe("AddTrackerDialog AnimeBytes credentials", () => {
     }
   })
 })
+
+describe("AddTrackerDialog token placeholder", () => {
+  const SPEEDAPP_HINT = "Personal API token (Settings > API tokens) with Read basic profile info"
+
+  it("shows a tracker's own token placeholder", async () => {
+    const user = userEvent.setup()
+    render(<AddTrackerDialog open heldSlugs={NONE_HELD} onClose={vi.fn()} onAdded={vi.fn()} />)
+
+    await pick(user, "SpeedApp")
+
+    expect(screen.getByLabelText("API Token")).toHaveAttribute("placeholder", SPEEDAPP_HINT)
+  })
+
+  it("keeps the platform's placeholder for a tracker that sets none", async () => {
+    const user = userEvent.setup()
+    render(<AddTrackerDialog open heldSlugs={NONE_HELD} onClose={vi.fn()} onAdded={vi.fn()} />)
+
+    await pick(user, "RetroFlix")
+
+    expect(screen.getByLabelText("API Token")).toHaveAttribute(
+      "placeholder",
+      "Your API token from the tracker's settings page"
+    )
+  })
+})

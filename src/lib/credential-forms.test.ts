@@ -56,6 +56,22 @@ describe("CREDENTIAL_FORMS coverage", () => {
 })
 
 describe("credentialFormFor", () => {
+  it("puts a tracker's own token placeholder in the dialog and the sheet", () => {
+    const form = credentialFormFor({ platform: "apime", tokenPlaceholder: "Personal token" })
+    expect(form.dialog.secret?.placeholder).toBe("Personal token")
+    expect(form.sheet.secret?.placeholder).toBe("Personal token")
+  })
+
+  it("returns the platform form unchanged without a token placeholder", () => {
+    expect(credentialFormFor({ platform: "apime" })).toBe(CREDENTIAL_FORMS.apime)
+  })
+
+  it("leaves a non-token form alone", () => {
+    expect(credentialFormFor({ platform: "retrotoon", tokenPlaceholder: "Personal token" })).toBe(
+      CREDENTIAL_FORMS.retrotoon
+    )
+  })
+
   it("hides the Join Date for a gazelle tracker that enriches", () => {
     expect(credentialFormFor({ platform: "gazelle", gazelleEnrich: true }).hidesJoinDate).toBe(true)
   })

@@ -316,6 +316,16 @@ unit3dAuthStyle: "bearer" // Blutopia (UNIT3D v8+)
 
 Only include this field for UNIT3D trackers.
 
+#### `tokenPlaceholder`
+
+Type: `string`, trackers on a token platform only
+
+Optional. Replaces the platform's placeholder in the token field of the Add Tracker and Link Tracker dialogs and the settings sheet. Set it when the tracker's token needs more than the platform's text says, such as a separate token page or a required scope. It has no effect on cookie or login forms.
+
+```typescript
+tokenPlaceholder: "Personal API token (Settings > API tokens) with Read basic profile info" // SpeedApp
+```
+
 #### `apiPath`
 
 Type: `string`
