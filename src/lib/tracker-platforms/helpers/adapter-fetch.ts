@@ -32,16 +32,29 @@ export interface AdapterResponse {
  * sanitizeNetworkError reads as an unexpected response, and not the parser's
  * message, which can quote the body. Anything else is the body read breaking,
  * which only the direct path can raise, and is classified like a failed fetch.
+ *
+ * A body that parses to null, an array or a scalar is not a tracker payload
+ * either. Every adapter reads fields off it, and the TypeError that raises is
+ * one sanitizeNetworkError cannot classify, so the card would say "Poll failed"
+ * instead of naming the shape.
  */
 async function readJson<T>(read: () => Promise<unknown>, hostname: string): Promise<T> {
+  let value: unknown
   try {
-    return (await read()) as T
+    value = await read()
   } catch (err) {
     if (err instanceof SyntaxError) {
       throw new Error(`Unexpected response from ${hostname}: body was not JSON`)
     }
     throw classifyFetchError(err, hostname)
   }
+
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    const kind = value === null ? "null" : Array.isArray(value) ? "array" : typeof value
+    throw new Error(`Unexpected response from ${hostname}: expected a JSON object, got ${kind}`)
+  }
+
+  return value as T
 }
 
 /**
