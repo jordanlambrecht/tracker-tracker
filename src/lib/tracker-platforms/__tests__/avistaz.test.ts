@@ -114,6 +114,8 @@ describe("parseAvistazProfile", () => {
   })
 
   it("reads a ratio bar laid out as div.d-inline-block cells, as ExoticaZ does", () => {
+    // Rebuilt from the AvistaZ ratio-bar fixture in the div layout ExoticaZ
+    // served when checked on 2026-11-30, so both layouts carry the same values.
     const divBar = RATIO_BAR_HTML.replace(/<ul\b[^>]*>/g, "<div>")
       .replace(/<\/ul>/g, "</div>")
       .replace(/<li\b/g, '<div class="d-inline-block"')
