@@ -94,6 +94,7 @@ export const PLATFORM_CREDENTIAL_FIELDS: Partial<
     },
   ],
   luminance: [{ id: "username", label: "Username", secret: false }, PASSKEY_FIELD],
+  apime: [{ id: "api_key", label: "API token" }, PASSKEY_FIELD],
   // `custom` is deliberately absent. It falls through to the universal fallback,
   // which is the only honest default for a tracker we know nothing about.
 }

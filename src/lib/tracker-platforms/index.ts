@@ -8,6 +8,7 @@ import "server-only"
 import type { Agent as HttpAgent } from "node:http"
 import type { TrackerRegistryEntry } from "@/data/tracker-registry"
 import { AnimeBytesAdapter } from "./adapters/animebytes"
+import { ApimeAdapter } from "./adapters/apime"
 import { AvistazAdapter } from "./adapters/avistaz"
 import { BtnAdapter } from "./adapters/btn"
 import { C411Adapter } from "./adapters/c411"
@@ -38,6 +39,7 @@ const adapters: Record<string, TrackerAdapter> = {
   hawke: new HawkeAdapter(),
   iptorrents: new IptorrentsAdapter(),
   luminance: new LuminanceAdapter(),
+  apime: new ApimeAdapter(),
   mam: new MamAdapter(),
   nebulance: new NebulanceAdapter(),
   retrotoon: new RetrotoonAdapter(),

@@ -363,6 +363,7 @@ export const CREDENTIAL_FORMS = {
       },
     },
   },
+  apime: tokenForm("Your API token from the tracker's settings page", true),
 } satisfies Record<PlatformType, CredentialForm>
 
 /**
