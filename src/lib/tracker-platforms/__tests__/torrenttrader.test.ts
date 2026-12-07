@@ -1,6 +1,6 @@
 // src/lib/tracker-platforms/__tests__/torrenttrader.test.ts
 
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 import {
   parseTorrentTraderCredentials,
   parseTorrentTraderPage,
@@ -16,8 +16,9 @@ const VALID_TOKEN = JSON.stringify({
   userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) TestUA",
 })
 
-// Made-up pages in the two layouts TorrentTrader themes use: label and value
-// on one line, or in separate table cells.
+// Invented values in the two account-page layouts the supported TorrentTrader
+// sites rendered when checked on 2026-11-30: label and value on one line, or in
+// separate table cells. No markup or figure is copied from a real account.
 const INLINE_PAGE = `<html><body>
 <div>logged in as <a href="account-details.php?id=777"><b>SampleUser</b></a> [<a href="account-logout.php">Logout</a>]</div>
 <div>Uploaded: 12.50 GB</div>
@@ -46,7 +47,7 @@ function htmlResponse(body: string): Response {
   return new Response(body, { status: 200, headers: { "content-type": "text/html" } })
 }
 
-afterEach(() => {
+beforeEach(() => {
   vi.restoreAllMocks()
 })
 
@@ -70,6 +71,27 @@ describe("parseTorrentTraderPage", () => {
     expect(stats.leechingCount).toBe(1)
     expect(stats.seedbonus).toBe(1234)
     expect(stats.remoteUserId).toBe(777)
+    expect(stats.uploadedBytes).toBe(12_500_000_000n)
+    expect(stats.downloadedBytes).toBe(2_500_000_000n)
+  })
+
+  it("reports what the page never shows as null", () => {
+    const stats = parseTorrentTraderPage(INLINE_PAGE, HOST)
+    expect(stats.hitAndRuns).toBeNull()
+    expect(stats.requiredRatio).toBeNull()
+    expect(stats.warned).toBeNull()
+    expect(stats.freeleechTokens).toBeNull()
+  })
+
+  it("reports a missing class, counts and bonus as null", () => {
+    const page = `<html><body><a href="logout.php">Logout</a>
+<div>Uploaded: 1.00 GB</div><div>Downloaded: 1.00 GB</div></body></html>`
+    const stats = parseTorrentTraderPage(page, HOST)
+    expect(stats.group).toBeNull()
+    expect(stats.seedingCount).toBeNull()
+    expect(stats.leechingCount).toBeNull()
+    expect(stats.seedbonus).toBeNull()
+    expect(stats.remoteUserId).toBeUndefined()
   })
 
   it("reads the table layout and the own-account link", () => {
@@ -90,11 +112,23 @@ describe("parseTorrentTraderPage", () => {
 
   it("names the host when the byte totals are missing", () => {
     const page = `<html><body><a href="logout.php">Logout</a></body></html>`
-    expect(() => parseTorrentTraderPage(page, HOST)).toThrow(HOST)
+    expect(() => parseTorrentTraderPage(page, HOST)).toThrow(
+      `Unexpected response from ${HOST}: could not read the uploaded and downloaded totals`
+    )
+  })
+
+  it("fails when only one byte total is readable", () => {
+    const page = `<html><body><a href="logout.php">Logout</a><div>Uploaded: 1.00 GB</div></body></html>`
+    expect(() => parseTorrentTraderPage(page, HOST)).toThrow(`Unexpected response from ${HOST}:`)
+  })
+
+  it("reads a Cloudflare challenge as a challenge, not an expired session", () => {
+    const page = `<html><head><title>Just a moment...</title></head><body><script>window._cf_chl_opt={}</script></body></html>`
+    expect(() => parseTorrentTraderPage(page, HOST)).toThrow("Cloudflare challenge detected")
   })
 })
 
-describe("TorrentTraderAdapter", () => {
+describe("TorrentTraderAdapter.fetchStats", () => {
   it("follows one meta refresh to the account details page", async () => {
     const fetchSpy = vi
       .spyOn(global, "fetch")
@@ -108,7 +142,18 @@ describe("TorrentTraderAdapter", () => {
     expect(stats.remoteUserId).toBe(888)
   })
 
-  it("returns the parsed page from fetchRaw", async () => {
+  it("does not follow a meta refresh to another host", async () => {
+    const offHost = `<html><head><meta http-equiv="refresh" content="0;url=https://elsewhere.example/account-details.php?id=888"></head><body><p><a href="logout.php">Logout</a></p><div>Uploaded: 1.00 GB</div><div>Downloaded: 1.00 GB</div></body></html>`
+    const fetchSpy = vi.spyOn(global, "fetch").mockImplementation(async () => htmlResponse(offHost))
+
+    await new TorrentTraderAdapter().fetchStats(BASE, VALID_TOKEN, "/account.php")
+
+    expect(fetchSpy).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("TorrentTraderAdapter.fetchRaw", () => {
+  it("returns the parsed page", async () => {
     vi.spyOn(global, "fetch").mockImplementation(async () => htmlResponse(INLINE_PAGE))
 
     const calls = await new TorrentTraderAdapter().fetchRaw(BASE, VALID_TOKEN, "/account.php")
@@ -118,7 +163,7 @@ describe("TorrentTraderAdapter", () => {
     expect(calls[0].data).toMatchObject({ username: "SampleUser" })
   })
 
-  it("reports a failed page read from fetchRaw instead of throwing", async () => {
+  it("reports a failed page read instead of throwing", async () => {
     vi.spyOn(global, "fetch").mockImplementation(async () =>
       htmlResponse("<html><body>Login</body></html>")
     )

@@ -1,5 +1,9 @@
 // src/lib/tracker-platforms/adapters/torrenttrader.ts
 //
+// Functions: parseTorrentTraderCredentials, pageLines, labelled, cellValue,
+//            bytesFor, parseTorrentTraderPage, fetchHtml, fetchFollowing,
+//            TorrentTraderAdapter
+//
 // TorrentTrader sites (ILoveTorzz, ExecuteOrder66). No stats API, so stats are
 // read from the logged-in page: the header greeting carries the user id and the
 // seeding/leeching counts, the left user block carries the byte totals, class
@@ -131,7 +135,7 @@ export function parseTorrentTraderPage(html: string, hostname: string): TrackerS
   return stats
 }
 
-function fetchPage(
+function fetchHtml(
   url: string,
   creds: TorrentTraderCredentials,
   options?: FetchOptions
@@ -154,12 +158,12 @@ async function fetchFollowing(
   creds: TorrentTraderCredentials,
   options?: FetchOptions
 ): Promise<string> {
-  const html = await fetchPage(new URL(path, baseUrl).toString(), creds, options)
+  const html = await fetchHtml(new URL(path, baseUrl).toString(), creds, options)
   const next = html.match(REFRESH)?.[1]
   if (!next) return html
   const target = new URL(next.replace(/&amp;/g, "&"), new URL(path, baseUrl))
   if (target.host !== new URL(baseUrl).host) return html
-  return fetchPage(target.toString(), creds, options)
+  return fetchHtml(target.toString(), creds, options)
 }
 
 export class TorrentTraderAdapter implements TrackerAdapter {

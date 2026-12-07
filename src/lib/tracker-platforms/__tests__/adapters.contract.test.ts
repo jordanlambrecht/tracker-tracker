@@ -40,7 +40,6 @@ const CREDENTIALS: Record<string, string> = {
   torrentleech: JSON.stringify({ username: "someone", password: CANARY }),
   digitalcore: JSON.stringify({ uid: "54321", pass: CANARY }),
   torrenttrader: cookieBlob(),
-  milkie: CANARY,
   luminance: JSON.stringify({ username: "someone", password: CANARY }),
 }
 

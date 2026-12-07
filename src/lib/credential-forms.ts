@@ -367,7 +367,7 @@ export const CREDENTIAL_FORMS = {
     kind: "cookies",
     example: "uid=123; pass=abc123",
     extraCookieNames: ["uid", "pass", "PHPSESSID"],
-    hidesJoinDate: true,
+    hidesJoinDate: false,
     dialog: {
       secret: {
         label: "Browser Cookies",
@@ -381,7 +381,6 @@ export const CREDENTIAL_FORMS = {
       secret: { label: "Browser Cookies" },
     },
   },
-  milkie: tokenForm("Your Milkie API key (Settings > API)"),
 } satisfies Record<PlatformType, CredentialForm>
 
 /**

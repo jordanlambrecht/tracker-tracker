@@ -38,7 +38,6 @@ export * from "./infinityhd"
 export * from "./iptorrents"
 export * from "./lst"
 export * from "./luminarr"
-export * from "./milkie"
 export * from "./morethantv"
 export * from "./myanonamouse"
 export * from "./nebulance"
@@ -105,7 +104,6 @@ import { infinityhd } from "./infinityhd"
 import { iptorrents } from "./iptorrents"
 import { lst } from "./lst"
 import { luminarr } from "./luminarr"
-import { milkie } from "./milkie"
 import { morethantv } from "./morethantv"
 import { myanonamouse } from "./myanonamouse"
 import { nebulance } from "./nebulance"
@@ -199,7 +197,6 @@ export const ALL_TRACKERS: TrackerRegistryEntry[] = [
   uploadcx,
   yuscene,
   zenith,
-  milkie,
   executeorder66,
   ilovetorzz,
   zerodayfiles,

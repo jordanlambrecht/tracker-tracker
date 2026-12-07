@@ -19,7 +19,6 @@ import { HawkeAdapter } from "./adapters/hawke"
 import { IptorrentsAdapter } from "./adapters/iptorrents"
 import { LuminanceAdapter } from "./adapters/luminance"
 import { MamAdapter } from "./adapters/mam"
-import { MilkieAdapter } from "./adapters/milkie"
 import { NebulanceAdapter } from "./adapters/nebulance"
 import { RetrotoonAdapter } from "./adapters/retrotoon"
 import { TorrentleechAdapter } from "./adapters/torrentleech"
@@ -44,7 +43,6 @@ const adapters: Record<string, TrackerAdapter> = {
   nebulance: new NebulanceAdapter(),
   retrotoon: new RetrotoonAdapter(),
   torrenttrader: new TorrentTraderAdapter(),
-  milkie: new MilkieAdapter(),
   torrentleech: new TorrentleechAdapter(),
   tr4ker: new Tr4kerAdapter(),
   unit3d: new Unit3dAdapter(),

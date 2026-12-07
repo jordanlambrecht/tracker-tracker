@@ -20,7 +20,6 @@ export const VALID_PLATFORM_TYPES = [
   "animebytes",
   "luminance",
   "torrenttrader",
-  "milkie",
 ] as const
 export type PlatformType = (typeof VALID_PLATFORM_TYPES)[number]
 
@@ -45,7 +44,6 @@ export const DEFAULT_API_PATHS: Record<string, string> = {
   animebytes: "/api/stats/personal",
   luminance: "/user.php",
   torrenttrader: "/account.php",
-  milkie: "/api/v1/auth",
 }
 
 /**
