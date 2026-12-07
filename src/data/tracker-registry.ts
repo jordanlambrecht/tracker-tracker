@@ -138,6 +138,12 @@ export interface TrackerRegistryEntry {
   /** Anthelion spells the key parameter without an underscore. Defaults to api_key. */
   nebulanceAuthParam?: NebulanceAuthParam
   /**
+   * Replaces a token platform's placeholder in the Add Tracker and Link Tracker
+   * dialogs and the settings sheet, for a tracker whose token needs more than
+   * the platform's text says (a separate token page, a required scope).
+   */
+  tokenPlaceholder?: string
+  /**
    * Which credential fields this tracker issues, overriding the platform defaults
    * in src/data/tracker-credential-defaults.ts. Resolve via
    * getDefaultCredentialFields(), never read directly.

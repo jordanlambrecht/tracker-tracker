@@ -198,3 +198,23 @@ describe("TrackerSettingsSheet join date visibility", () => {
     expect(screen.queryByLabelText(JOIN_DATE)).not.toBeInTheDocument()
   })
 })
+
+describe("TrackerSettingsSheet token placeholder", () => {
+  it("shows the registry entry's token placeholder", async () => {
+    const user = userEvent.setup()
+    renderSheet({ ...RETROTOON, platformType: "apime", registrySlug: "speedapp" })
+
+    await user.click(screen.getByRole("button", { name: "Change" }))
+
+    expect(screen.getByPlaceholderText(/^Personal API token \(Settings > API tokens\)/)).toBeInTheDocument()
+  })
+
+  it("keeps the sheet's generic placeholder without one", async () => {
+    const user = userEvent.setup()
+    renderSheet({ ...RETROTOON, platformType: "apime", registrySlug: "retroflix" })
+
+    await user.click(screen.getByRole("button", { name: "Change" }))
+
+    expect(screen.getByPlaceholderText("Paste API token")).toBeInTheDocument()
+  })
+})

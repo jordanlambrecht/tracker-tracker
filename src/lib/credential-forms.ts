@@ -363,20 +363,30 @@ export const CREDENTIAL_FORMS = {
       },
     },
   },
+  apime: tokenForm("Your API token from the tracker's settings page", true),
 } satisfies Record<PlatformType, CredentialForm>
 
 /**
  * Enrichment is switched on per tracker rather than per platform, so whether a
- * Gazelle row hides the Join Date cannot be read from the table alone. The
+ * Gazelle row hides the Join Date cannot be read from the table alone. The same
+ * goes for a tracker's own token placeholder. The
  * settings sheet passes a stored row's platform, so the lookup keeps the
  * unknown-platform fallback.
  */
 export function credentialFormFor(entry: {
   platform: PlatformType
   gazelleEnrich?: boolean
+  tokenPlaceholder?: string
 }): CredentialForm {
-  const form = credentialFormForPlatform(entry.platform)
-  return entry.gazelleEnrich ? { ...form, hidesJoinDate: true } : form
+  const base = credentialFormForPlatform(entry.platform)
+  const form = entry.gazelleEnrich ? { ...base, hidesJoinDate: true } : base
+  if (!entry.tokenPlaceholder || form.kind !== "token") return form
+  const placeholder = entry.tokenPlaceholder
+  return {
+    ...form,
+    dialog: { ...form.dialog, secret: { ...form.dialog.secret, placeholder } },
+    sheet: { ...form.sheet, secret: { ...form.sheet.secret, placeholder } },
+  }
 }
 
 /**

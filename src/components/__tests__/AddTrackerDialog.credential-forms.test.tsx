@@ -81,6 +81,7 @@ describe("AddTrackerDialog join date visibility", () => {
     ["retrotoon", "RetroToon World"],
     ["ggn", "GazelleGames"],
     ["iptorrents", "IPTorrents"],
+    ["apime", "SpeedApp"],
     ["gazelle with enrichment", "Orpheus"],
   ] as const
 
@@ -168,5 +169,30 @@ describe("AddTrackerDialog AnimeBytes credentials", () => {
     for (const target of ["/api/trackers/test-connection", "/api/trackers"]) {
       expect(sentCredential(target)).toEqual({ token: "tok123", username: "someone" })
     }
+  })
+})
+
+describe("AddTrackerDialog token placeholder", () => {
+  const SPEEDAPP_HINT = "Personal API token (Settings > API tokens) with Read basic profile info"
+
+  it("shows a tracker's own token placeholder", async () => {
+    const user = userEvent.setup()
+    render(<AddTrackerDialog open heldSlugs={NONE_HELD} onClose={vi.fn()} onAdded={vi.fn()} />)
+
+    await pick(user, "SpeedApp")
+
+    expect(screen.getByLabelText("API Token")).toHaveAttribute("placeholder", SPEEDAPP_HINT)
+  })
+
+  it("keeps the platform's placeholder for a tracker that sets none", async () => {
+    const user = userEvent.setup()
+    render(<AddTrackerDialog open heldSlugs={NONE_HELD} onClose={vi.fn()} onAdded={vi.fn()} />)
+
+    await pick(user, "RetroFlix")
+
+    expect(screen.getByLabelText("API Token")).toHaveAttribute(
+      "placeholder",
+      "Your API token from the tracker's settings page"
+    )
   })
 })
