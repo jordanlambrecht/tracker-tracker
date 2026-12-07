@@ -19,6 +19,7 @@ Click the **+** button next to "Trackers" in the sidebar, or go to `/trackers/ne
 
     | Name               | Abbreviation |
     | ------------------ | ------------ |
+    | 0DayFiles          | 0DF          |
     | Aither             | ATH          |
     | Blutopia           | BLU          |
     | Concertos          | CON          |
@@ -147,6 +148,13 @@ Click the **+** button next to "Trackers" in the sidebar, or go to `/trackers/ne
     | Name             | Abbreviation |
     | ---------------- | ------------ |
     | Cathode-Ray.Tube | CRT          |
+
+=== "TorrentTrader"
+
+    | Name           | Abbreviation |
+    | -------------- | ------------ |
+    | ExecuteOrder66 | EO66         |
+    | ILoveTorzz     | ILT          |
 
 !!! note "Draft entries"
     Some trackers show a dashed border saying "Stats tracking not yet supported." You can use them as quicklinks, but they won't poll yet.
@@ -317,6 +325,23 @@ Location varies by platform:
     !!! warning "Unverified"
         Luminance support hasn't been tested against a live account. If a poll fails or a stat looks wrong, open an issue naming the tracker.
 
+=== "TorrentTrader"
+
+    TorrentTrader sites have no stats API, so Tracker Tracker reads your account page with your browser session.
+
+    1. Open the site in your browser and log in
+    2. Open DevTools (F12 or Cmd+Option+I)
+    3. Go to the **Network** tab
+    4. Refresh the page
+    5. Click any request to the site
+    6. Find the `Cookie` header in **Request Headers**
+    7. **Right-click** the Cookie header and select **Copy Value**
+
+    Paste it into the Add Tracker dialog. It needs the `uid` and `pass` cookies. The User-Agent gets captured automatically, so add or update the tracker from the same browser you are logged in with.
+
+    !!! warning "Cookie expiration"
+        Session cookies expire when you log out. When polling fails with "Session expired," log back in and re-copy the cookie string.
+
 !!! warning "Keep your token private"
     Your API token works like a password. Tracker Tracker encrypts it before storing it.
 
@@ -341,19 +366,19 @@ Manual polls don't interfere with the global schedule (default: every 60 minutes
 
 Different platforms expose different stats:
 
-| Stat             | UNIT3D | Gazelle | GGn     | AvistaZ | DigitalCore | RetroToon | Luminance | Notes                                                                        |
-| ---------------- | ------ | ------- | ------- | ------- | ----------- | --------- | --------- | ---------------------------------------------------------------------------- |
-| Upload           | Yes    | Yes     | Yes     | Yes     | Yes         | Yes       | Yes       |                                                                              |
-| Download         | Yes    | Yes     | Yes     | Yes     | Yes         | Yes       | Yes       |                                                                              |
-| Ratio            | Yes    | Yes     | Yes     | Yes     | Yes         | Yes       | Yes       | GGn shows extra decimal precision                                            |
-| Buffer           | Yes    | Yes     | Yes     | Yes     | Yes         | Yes       | Yes       | UNIT3D returns this directly; others calculate it from upload minus download |
-| Seeding count    | Yes    | Partial | Partial | Yes     | Yes         | Yes       | Yes       | Some Gazelle forks and GGn may return 0 even when you're seeding             |
-| Leeching count   | Yes    | Partial | Partial | Yes     | Yes         | No        | No        | RetroToon publishes no leeching figure anywhere                              |
-| Bonus points     | Yes    | Yes     | Yes     | Yes     | Yes         | Yes       | Yes       | GGn calls this "gold," DigitalCore "bonuspoang," Luminance "Credits"         |
-| Hit & Runs       | Yes    | No      | Partial | Yes     | Yes         | Partial   | No        | RetroToon reports 0 reliably; a non-empty list reads as unknown for now      |
-| Required ratio   | No     | Yes     | Yes     | No      | No          | No        | Yes       | Not in the UNIT3D or DigitalCore API; RetroToon enforces no account ratio    |
-| Warned status    | No     | Partial | Yes     | No      | Yes         | No        | No        | Most Gazelle trackers default to false; RED has extended data                |
-| Freeleech tokens | No     | Partial | No      | No      | No          | Yes       | Yes       | RetroToon calls them "freeleech slots"                                       |
+| Stat             | UNIT3D | Gazelle | GGn     | AvistaZ | DigitalCore | RetroToon | Luminance | TorrentTrader | Notes                                                                        |
+| ---------------- | ------ | ------- | ------- | ------- | ----------- | --------- | --------- | ------------- | ---------------------------------------------------------------------------- |
+| Upload           | Yes    | Yes     | Yes     | Yes     | Yes         | Yes       | Yes       | Yes           |                                                                              |
+| Download         | Yes    | Yes     | Yes     | Yes     | Yes         | Yes       | Yes       | Yes           |                                                                              |
+| Ratio            | Yes    | Yes     | Yes     | Yes     | Yes         | Yes       | Yes       | Yes           | GGn shows extra decimal precision                                            |
+| Buffer           | Yes    | Yes     | Yes     | Yes     | Yes         | Yes       | Yes       | Yes           | UNIT3D returns this directly; others calculate it from upload minus download |
+| Seeding count    | Yes    | Partial | Partial | Yes     | Yes         | Yes       | Yes       | Yes           | Some Gazelle forks and GGn may return 0 even when you're seeding             |
+| Leeching count   | Yes    | Partial | Partial | Yes     | Yes         | No        | No        | Yes           | RetroToon publishes no leeching figure anywhere                              |
+| Bonus points     | Yes    | Yes     | Yes     | Yes     | Yes         | Yes       | Yes       | Yes           | GGn calls this "gold," DigitalCore "bonuspoang," Luminance "Credits"         |
+| Hit & Runs       | Yes    | No      | Partial | Yes     | Yes         | Partial   | No        | No            | RetroToon reports 0 reliably; a non-empty list reads as unknown for now      |
+| Required ratio   | No     | Yes     | Yes     | No      | No          | No        | Yes       | No            | Not in the UNIT3D or DigitalCore API; RetroToon enforces no account ratio    |
+| Warned status    | No     | Partial | Yes     | No      | Yes         | No        | No        | No            | Most Gazelle trackers default to false; RED has extended data                |
+| Freeleech tokens | No     | Partial | No      | No      | No          | Yes       | Yes       | No            | RetroToon calls them "freeleech slots"                                       |
 
 ### Gazelle: extra data on RED
 
