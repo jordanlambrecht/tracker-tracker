@@ -1,7 +1,8 @@
 // src/lib/tracker-platforms/adapters/torrentleech.ts
 //
 // Functions: parseTlCredentials, login, textAfterNode, firstText, topBarCell, parenCount,
-//            trailingCount, parseTlProfile, fetchHtml, withTlSession, TorrentleechAdapter
+//            trailingCount, tlJoinedDate, parseTlProfile, fetchHtml, withTlSession,
+//            TorrentleechAdapter
 
 import { type HTMLElement as ParsedElement, parse as parseHtml } from "node-html-parser"
 import { computeBufferBytes, computeRatio } from "@/lib/data-transforms"
@@ -12,7 +13,11 @@ import type { DebugApiCall, FetchOptions, TrackerAdapter, TrackerStats } from ".
 import { parseCredentialJson } from "../helpers/cookie-credentials"
 import { SessionExpiredError } from "../helpers/errors"
 import { fetchTrackerHtml } from "../helpers/html-fetch"
-import { isCloudflareChallenge, isCloudflareInterstitial } from "../helpers/html-parse"
+import {
+  isCloudflareChallenge,
+  isCloudflareInterstitial,
+  normalizeWhitespace,
+} from "../helpers/html-parse"
 import { loginRequest, withLoginSession } from "../helpers/login-session"
 
 // ---------------------------------------------------------------------------
@@ -199,6 +204,38 @@ function trailingCount(text: string): number | null {
   return parseInt(matches[matches.length - 1].replace(/,/g, ""), 10)
 }
 
+const MONTHS = [
+  "january",
+  "february",
+  "march",
+  "april",
+  "may",
+  "june",
+  "july",
+  "august",
+  "september",
+  "october",
+  "november",
+  "december",
+]
+
+/**
+ * The profile table's "Registration date" row, which reads like "Monday 3rd
+ * March 2025", as YYYY-MM-DD. Undefined when the row is missing or unreadable.
+ */
+function tlJoinedDate(doc: ParsedElement): string | undefined {
+  for (const cell of doc.querySelectorAll("td")) {
+    if (normalizeWhitespace(cell.textContent ?? "").toLowerCase() !== "registration date") continue
+    const raw = normalizeWhitespace(cell.nextElementSibling?.textContent ?? "")
+    const match = raw.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]+)\s+(\d{4})\b/)
+    if (!match) return undefined
+    const month = MONTHS.indexOf(match[2].toLowerCase())
+    if (month < 0) return undefined
+    return `${match[3]}-${String(month + 1).padStart(2, "0")}-${match[1].padStart(2, "0")}`
+  }
+  return undefined
+}
+
 /** @internal Used by tests. */
 export function parseTlProfile(html: string, username: string, hostname: string): TrackerStats {
   if (html.includes("/user/account/login")) {
@@ -292,6 +329,7 @@ export function parseTlProfile(html: string, username: string, hostname: string)
     requiredRatio: null,
     warned: null,
     freeleechTokens: null,
+    joinedDate: tlJoinedDate(doc),
   }
 }
 
