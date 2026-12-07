@@ -294,7 +294,7 @@ export const CREDENTIAL_FORMS = {
 
   torrentleech: {
     kind: "login",
-    hidesJoinDate: false,
+    hidesJoinDate: true,
     dialog: {
       username: {
         label: "TorrentLeech Username",
