@@ -1,0 +1,144 @@
+// src/components/TrackerDefunctBanner.tsx
+"use client"
+
+import { ExternalLinkSmallIcon, TriangleWarningIcon } from "@icons"
+import { Button, Card, Notice } from "@/components/ui"
+import type { TrackerRegistryEntry } from "@/data/tracker-registry"
+import { useTrackerArchiveDelete } from "@/hooks/useTrackerArchiveDelete"
+import { formatJoinedDate } from "@/lib/formatters"
+import type { TrackerSummary } from "@/types/api"
+
+/**
+ * A defunct tracker is one the registry records as permanently shut down, not
+ * merely unreachable. That distinction is why `defunct` lives on the registry
+ * entry and not in `platformMeta`. Adapter metadata is fetched live from the
+ * tracker's API, and a dead tracker has no API left to answer.
+ *
+ * The one component serves both render sites, `variant="full"` on the tracker
+ * detail page (below the header, above pause/error banners) and
+ * `variant="compact"` in the dashboard's card grid.
+ */
+interface TrackerDefunctBannerProps {
+  /** Registry row for this tracker; `undefined` for a tracker with no registry match. */
+  registryEntry: TrackerRegistryEntry | undefined
+  tracker: Pick<TrackerSummary, "id" | "name" | "isActive">
+  variant?: "full" | "compact"
+  /** Receives the PATCH response, exactly like TrackerSettingsSheet's `onUpdated`. */
+  onArchived?: (updated: TrackerSummary) => void
+}
+
+/**
+ * Hook-free gate. Every tracker card in the dashboard grid renders one of these,
+ * and all but the rare defunct one renders nothing. State and QueryClient
+ * subscription live in the body below. A live tracker mounts neither. Checking
+ * inside the body would make QueryClient a hard requirement for displaying the
+ * grid.
+ */
+function TrackerDefunctBanner({ registryEntry, ...rest }: TrackerDefunctBannerProps) {
+  if (!registryEntry?.defunct) return null
+  return <DefunctBannerBody registryEntry={registryEntry} {...rest} />
+}
+
+function DefunctBannerBody({
+  registryEntry,
+  tracker,
+  variant = "full",
+  onArchived,
+}: TrackerDefunctBannerProps & { registryEntry: TrackerRegistryEntry }) {
+  const { archiving, error, setActive } = useTrackerArchiveDelete(tracker.id)
+
+  // Sends `isActive: false` rather than the sheet's toggle. The button is only
+  // offered on an active tracker, so there is no un-archive case to express.
+  async function handleArchiveNow() {
+    const updated = await setActive(false)
+    if (updated) onArchived?.(updated)
+  }
+
+  // Authored as "YYYY-MM-DD" precisely so this renders as "May 11, 2026" with no
+  // bespoke formatting and no timezone slip (formatJoinedDate parses at local midnight).
+  const shutdownDate = formatJoinedDate(registryEntry.defunctDate ?? null)
+  // `||`, not `??`: the validator rejects an empty defunctMessage on a non-draft
+  // entry, but a draft skips validation entirely, and a blank paragraph under a
+  // "Tracker Defunct" heading is worse than a generic sentence.
+  const message = registryEntry.defunctMessage?.trim() || `${tracker.name} has shut down.`
+  const link = registryEntry.defunctLink?.trim()
+  // Offering "Archive Now?" on an already-archived tracker would be an action
+  // that does nothing, so it is not rendered at all rather than disabled.
+  const canArchive = tracker.isActive
+
+  if (variant === "compact") {
+    return (
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 px-4 pb-3">
+        <span className="flex items-center gap-1.5 font-mono text-3xs uppercase tracking-wider text-danger">
+          <TriangleWarningIcon width="10" height="10" className="shrink-0" />
+          Defunct
+          {shutdownDate ? ` · ${shutdownDate}` : ""}
+        </span>
+        {link && (
+          <a
+            href={link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1 font-mono text-3xs text-accent hover:underline"
+          >
+            Details
+            <ExternalLinkSmallIcon width="9" height="9" className="shrink-0" />
+          </a>
+        )}
+        {canArchive && (
+          <Button
+            variant="danger"
+            size="sm"
+            className="ml-auto"
+            onClick={handleArchiveNow}
+            loading={archiving}
+            text="Archive Now?"
+          />
+        )}
+        {error && <Notice variant="danger" message={error} className="w-full" />}
+      </div>
+    )
+  }
+
+  return (
+    <Card glow glowColor="var(--color-danger-dim)" elevation="elevated">
+      <div className="flex items-start justify-between gap-3 mb-2">
+        <p className="flex items-center gap-2 text-xs font-sans font-medium text-danger uppercase tracking-wider">
+          <TriangleWarningIcon width="14" height="14" className="shrink-0" />
+          Tracker Defunct
+        </p>
+        {shutdownDate && <span className="timestamp shrink-0">{shutdownDate}</span>}
+      </div>
+      <p className="text-sm font-mono text-secondary mb-3">
+        {message}{" "}
+        {link && (
+          <a
+            href={link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-accent hover:underline"
+          >
+            Announcement →
+          </a>
+        )}
+      </p>
+      {canArchive ? (
+        <Button
+          variant="danger"
+          size="sm"
+          onClick={handleArchiveNow}
+          loading={archiving}
+          text="Archive Now?"
+        />
+      ) : (
+        <p className="text-xs font-mono text-tertiary">
+          This tracker is archived. Its history is kept, and it is no longer polled.
+        </p>
+      )}
+      {error && <Notice variant="danger" message={error} className="mt-3" />}
+    </Card>
+  )
+}
+
+export type { TrackerDefunctBannerProps }
+export { TrackerDefunctBanner }

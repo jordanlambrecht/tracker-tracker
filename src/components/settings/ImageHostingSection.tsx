@@ -1,0 +1,155 @@
+// src/components/settings/ImageHostingSection.tsx
+"use client"
+
+import { useState } from "react"
+import { SettingsSection } from "@/components/settings/SettingsSection"
+import { Button, Input, SaveDiscardBar } from "@/components/ui"
+import { usePatchSettings } from "@/hooks/usePatchSettings"
+import { DOCS } from "@/lib/constants"
+
+const IMAGE_HOSTS = [
+  {
+    key: "oeimg" as const,
+    label: "OnlyImage",
+    field: "oeimgApiKey",
+    description: "onlyimage.org, used by OnlyEncodes and other trackers.",
+  },
+  {
+    key: "imgbb" as const,
+    label: "ImgBB",
+    field: "imgbbApiKey",
+    description: "imgbb.com, a widely accepted free image host.",
+  },
+] as const
+
+interface ImageHostingSectionProps {
+  initialHasKeys: {
+    oeimg: boolean
+    imgbb: boolean
+  }
+}
+
+export function ImageHostingSection({ initialHasKeys }: ImageHostingSectionProps) {
+  const [hasKeys, setHasKeys] = useState(initialHasKeys)
+  const [values, setValues] = useState<Record<string, string>>({
+    oeimgApiKey: "",
+    imgbbApiKey: "",
+  })
+  const [editing, setEditing] = useState<Record<string, boolean>>({})
+
+  const { saving, error, success, patch, clearSuccess } = usePatchSettings()
+
+  async function handleSave(field: string, hostKey: "oeimg" | "imgbb") {
+    clearSuccess()
+    const result = await patch({ [field]: values[field] })
+    if (result.ok) {
+      setHasKeys((prev) => ({ ...prev, [hostKey]: !!values[field] }))
+      setValues((prev) => ({ ...prev, [field]: "" }))
+      setEditing((prev) => ({ ...prev, [hostKey]: false }))
+    }
+  }
+
+  async function handleClear(field: string, hostKey: "oeimg" | "imgbb") {
+    clearSuccess()
+    const result = await patch({ [field]: null })
+    if (result.ok) {
+      setHasKeys((prev) => ({ ...prev, [hostKey]: false }))
+      setValues((prev) => ({ ...prev, [field]: "" }))
+      setEditing((prev) => ({ ...prev, [hostKey]: false }))
+    }
+  }
+
+  return (
+    <SettingsSection
+      id="image-hosting"
+      title="Image Hosting"
+      tooltip="Upload screenshots to approved image hosts."
+      docs={DOCS.IMAGE_HOSTING}
+      notice={{
+        label: "Coming Soon",
+        message:
+          "Image hosting is not connected to anything yet. It will be integrated with Transit Papers and tracker screenshot uploads in a future update. You can save your API keys now so they're ready.",
+      }}
+      cardClassName="flex flex-col gap-6"
+    >
+      {IMAGE_HOSTS.map((host) => {
+        const isEditing = editing[host.key]
+        const hasKey = hasKeys[host.key]
+
+        return (
+          <div key={host.key} className="flex flex-col gap-2">
+            <div className="flex items-center justify-between">
+              <div>
+                <span className="text-sm font-mono font-semibold text-primary">{host.label}</span>
+                <p className="text-xs font-sans text-secondary mt-0.5">{host.description}</p>
+              </div>
+              {hasKey && !isEditing && (
+                <span className="text-xs font-mono text-success nm-inset-sm px-2 py-1 rounded-nm-sm">
+                  configured
+                </span>
+              )}
+            </div>
+
+            {isEditing || !hasKey ? (
+              <div className="flex flex-col gap-2">
+                <Input
+                  type="password"
+                  placeholder="Paste API key"
+                  value={values[host.field]}
+                  onChange={(e) => {
+                    setValues((prev) => ({ ...prev, [host.field]: e.target.value }))
+                    clearSuccess()
+                  }}
+                  data-1p-ignore
+                  autoComplete="off"
+                />
+                <div className="flex gap-2 justify-end">
+                  {(hasKey || isEditing) && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => {
+                        setEditing((prev) => ({ ...prev, [host.key]: false }))
+                        setValues((prev) => ({ ...prev, [host.field]: "" }))
+                      }}
+                      text="Cancel"
+                    />
+                  )}
+                  <Button
+                    size="sm"
+                    disabled={saving || !values[host.field]}
+                    onClick={() => handleSave(host.field, host.key)}
+                    text={saving ? "Saving…" : "Save Key"}
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => setEditing((prev) => ({ ...prev, [host.key]: true }))}
+                  text="Replace Key"
+                />
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={saving}
+                  onClick={() => handleClear(host.field, host.key)}
+                  text="Remove"
+                />
+              </div>
+            )}
+          </div>
+        )
+      })}
+
+      <SaveDiscardBar
+        dirty={false}
+        saving={saving}
+        error={error}
+        success={success ? "Image hosting key saved." : null}
+      />
+    </SettingsSection>
+  )
+}

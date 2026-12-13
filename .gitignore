@@ -1,0 +1,85 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+.env
+# dependencies
+node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+/data/
+# misc
+.DS_Store
+*.pem
+.cache/
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files
+.env
+.env.local
+.env*.local
+
+# working docs (plans, audits, etc.)
+docs/plans/
+docs/audit/
+docs/superpowers/*
+docs/superpowers/specs/
+.claude/
+.omc/
+CLAUDE.md
+# Rewritten by `next dev` on every boot, so it otherwise reappears as an
+# untracked change forever. See node_modules/next/dist/server/lib/generate-agent-files.js
+AGENTS.md
+.history/
+.vscode/
+.serena/
+.playwright-mcp/
+.interface-design/
+.worktrees/
+
+# docker local overrides
+docker-compose.override.yml
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+catalog.json
+catalog-filtered.json
+categorized.json
+categorized-enriched.json
+categories/
+duplicates/
+duplicates-report.md
+.tmp-process.jq
+
+# mkdocs build output
+docs/kb/site/
+
+tmp/
+
+# Playwright
+test-results/
+playwright-report/
+e2e/.auth/

@@ -1,0 +1,52 @@
+// src/data/trackers/passthepopcorn.ts
+
+import type { TrackerRegistryEntry } from "@/data/tracker-registry"
+
+export const passthepopcorn: TrackerRegistryEntry = {
+  // ── Identity ────────────────────────────────────────────────────────
+  slug: "passthepopcorn",
+  name: "PassThePopcorn",
+  abbreviation: "PTP",
+  url: "https://passthepopcorn.me",
+  description: "Movie tracker with a large selection of popular and niche content.",
+
+  // ── Platform & API ──────────────────────────────────────────────────
+  platform: "gazelle",
+  gazelleEnrich: true,
+  apiPath: "/ajax.php",
+
+  // ── Content ─────────────────────────────────────────────────────────
+  specialty: "Movies",
+  contentCategories: ["Movies"],
+  language: "English",
+
+  // ── Visual ──────────────────────────────────────────────────────────
+  color: "#f1c40f",
+  logo: "/tracker-logos/passthepopcorn_logo.png",
+
+  // ── External Links ──────────────────────────────────────────────────
+  trackerHubSlug: "pass-the-popcorn",
+  statusPageUrl: "",
+
+  // ── Community ───────────────────────────────────────────────────────
+  userClasses: [],
+  releaseGroups: [],
+  bannedGroups: [],
+  notableMembers: [],
+
+  // ── Rules ───────────────────────────────────────────────────────────
+  rules: {
+    minimumRatio: 0,
+    seedTimeHours: 48,
+    loginIntervalDays: 90,
+  },
+
+  // ── Status ──────────────────────────────────────────────────────────
+  warning: true,
+  warningNote: "Unvalidated",
+
+  // ── Flags ───────────────────────────────────────────────────────────
+  draft: false,
+  supportsTransitPapers: true,
+  profileUrlPattern: "/user.php?id={id}",
+}
