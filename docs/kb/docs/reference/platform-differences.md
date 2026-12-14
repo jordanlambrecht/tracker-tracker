@@ -5,7 +5,7 @@ description: Stat availability and behavior differences across UNIT3D, Gazelle, 
 
 # Platform Differences
 
-Tracker Tracker works with UNIT3D, Gazelle, GGn, Nebulance and Anthelion, MAM (MyAnonaMouse), AvistaZ, BTN (BroadcasTheNet), AnimeBytes, C411, DigitalCore, FileList, HAWKE-UNO, IPTorrents, Luminance, RetroToon World, TorrentLeech, and TR4KER. Each has different stats and authentication methods.
+Tracker Tracker works with UNIT3D, Gazelle, GGn, Nebulance and Anthelion, MAM (MyAnonaMouse), AvistaZ, BTN (BroadcasTheNet), AnimeBytes, C411, DigitalCore, FileList, HAWKE-UNO, HD-Space, IPTorrents, Luminance, RetroToon World, TorrentLeech, and TR4KER. Each has different stats and authentication methods.
 
 ---
 
@@ -28,6 +28,7 @@ Paste your token when you add a tracker. Tracker Tracker handles authentication.
 | **TR4KER**                | Sent as an `X-Api-Key` header. |
 | **DigitalCore**           | Browser cookies (`uid` and `pass`), and optionally the browser's User-Agent. Reads JSON from `/api/v1/status`. |
 | **FileList**              | Browser cookies (for example `uid` and `pass`) plus the exact User-Agent the session was issued to. FileList's passkey only covers its search API, so it gives no stats. Uses HTML scraping. |
+| **HD-Space**              | Browser cookies, which must include Cloudflare's `cf_clearance`, plus the User-Agent they were issued to. Requests have to leave from the same public IP as that browser. Uses HTML scraping. |
 | **IPTorrents**            | Browser cookies (for example `uid` and `pass`) plus the User-Agent they were issued to. Uses HTML scraping. |
 | **Luminance**             | Your username and password. Tracker Tracker logs in for you. If the account uses two-factor login, paste the `sid` session cookie and its User-Agent instead. Uses HTML scraping. |
 | **RetroToon World**       | Browser cookies (for example `PHPSESSID`) plus the User-Agent they were issued to. The `rt_` API key only uploads and the passkey only signs searches, so neither gives stats. Uses HTML scraping. |
@@ -92,21 +93,21 @@ Same rows as above. "Yes" means Tracker Tracker reads it. "No" means the adapter
 
 ### Stat availability: cookie and login platforms
 
-| Stat                      | DigitalCore | FileList | IPTorrents | Luminance | RetroToon World | TorrentLeech |
-| ------------------------- | ----------- | -------- | ---------- | --------- | --------------- | ------------ |
-| Upload / Download / Ratio | Yes (ratio calculated) | Yes (HTML scraped, ratio calculated) | Yes (HTML scraped, ratio calculated) | Yes (HTML scraped, ratio calculated) | Yes (HTML scraped, ratio calculated) | Yes (HTML scraped, ratio calculated) |
-| Buffer                    | Approximate (calculated locally) | Approximate (calculated locally) | Approximate (calculated locally) | Approximate (calculated locally) | Approximate (calculated locally) | Approximate (calculated locally) |
-| Seeding count             | Yes | Yes | Yes | Yes | Yes | Yes |
-| Leeching count            | Yes | No | Yes | No | No | Yes |
-| Seedbonus / Bonus Points  | Yes | Yes (called "FLCoins") | Yes | Yes (called "credits") | Yes | Yes (called "TL Points") |
-| Required Ratio            | No | No | No | Yes | No | No |
-| Hit & Runs                | Yes | No | No | No | Partial (0 when none are pending; a count isn't read) | Yes |
-| Freeleech Tokens          | No | Yes | No | Yes | Yes | No |
-| Warned status             | Yes | No | No | No | No | No |
-| Class / Rank              | Yes | Yes | Yes | Yes | Yes | Yes |
-| Join date                 | Yes | Yes | Yes | Yes | Yes | No |
-| Last access date          | Yes | Yes | Yes | Yes | Yes | No |
-| Avatar                    | Yes | No | No | No | No | No |
+| Stat                      | DigitalCore | FileList | HD-Space | IPTorrents | Luminance | RetroToon World | TorrentLeech |
+| ------------------------- | ----------- | -------- | -------- | ---------- | --------- | --------------- | ------------ |
+| Upload / Download / Ratio | Yes (ratio calculated) | Yes (HTML scraped, ratio calculated) | Yes (HTML scraped, ratio calculated) | Yes (HTML scraped, ratio calculated) | Yes (HTML scraped, ratio calculated) | Yes (HTML scraped, ratio calculated) | Yes (HTML scraped, ratio calculated) |
+| Buffer                    | Approximate (calculated locally) | Approximate (calculated locally) | Approximate (calculated locally) | Approximate (calculated locally) | Approximate (calculated locally) | Approximate (calculated locally) | Approximate (calculated locally) |
+| Seeding count             | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Leeching count            | Yes | No | Yes | Yes | No | No | Yes |
+| Seedbonus / Bonus Points  | Yes | Yes (called "FLCoins") | Yes | Yes | Yes (called "credits") | Yes | Yes (called "TL Points") |
+| Required Ratio            | No | No | No | No | Yes | No | No |
+| Hit & Runs                | Yes | No | No | No | No | Partial (0 when none are pending; a count isn't read) | Yes |
+| Freeleech Tokens          | No | Yes | No | No | Yes | Yes | No |
+| Warned status             | Yes | No | No | No | No | No | No |
+| Class / Rank              | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Join date                 | Yes | Yes | Yes | Yes | Yes | Yes | No |
+| Last access date          | Yes | Yes | No | Yes | Yes | Yes | No |
+| Avatar                    | Yes | No | No | No | No | No | No |
 
 ---
 
@@ -224,6 +225,10 @@ Two calls. `/api/v1/status` gives the core stats. `/api/v1/users/<id>` adds join
 ### FileList
 
 Reads `userdetails.php`. Seed bonus is the FLCoins figure from the header. Extras include invites, reputation, and total seed size.
+
+### HD-Space
+
+Reads the user control panel, one page per poll. The class, totals, active torrents and bonus come from the header every signed-in page carries, and the join date from the panel. The site labels its totals GB and MB but counts them in 1024s, so they are read as GiB and MiB. When Cloudflare's clearance lapses or your public IP changes, the card asks for fresh cookies.
 
 ### IPTorrents
 
