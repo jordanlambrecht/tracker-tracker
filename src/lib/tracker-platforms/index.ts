@@ -24,12 +24,14 @@ import { RetrotoonAdapter } from "./adapters/retrotoon"
 import { TorrentleechAdapter } from "./adapters/torrentleech"
 import { Tr4kerAdapter } from "./adapters/tr4ker"
 import { Unit3dAdapter } from "./adapters/unit3d"
+import { YemaPTAdapter } from "./adapters/yemapt"
 import type { FetchOptions, TrackerAdapter } from "./contract"
 
 const adapters: Record<string, TrackerAdapter> = {
   animebytes: new AnimeBytesAdapter(),
   avistaz: new AvistazAdapter(),
   btn: new BtnAdapter(),
+  yemapt: new YemaPTAdapter(),
   c411: new C411Adapter(),
   digitalcore: new DigitalCoreAdapter(),
   filelist: new FilelistAdapter(),

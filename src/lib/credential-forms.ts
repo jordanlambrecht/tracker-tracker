@@ -139,6 +139,7 @@ export const CREDENTIAL_FORMS = {
   btn: tokenForm(UNIT3D_TOKEN),
   hawke: tokenForm(UNIT3D_TOKEN),
   tr4ker: tokenForm("Your TR4KER API key"),
+  yemapt: tokenForm("API Auth Key from User Center → Security (without Bearer)", true),
   c411: tokenForm("Your C411 API key, with the Profile (reading) scope", true),
   animebytes: {
     kind: "token-username",
