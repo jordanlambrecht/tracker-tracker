@@ -99,10 +99,24 @@ describe("parseTlProfile", () => {
   it("extracts uploaded/downloaded/ratio from the profile page", () => {
     const stats = parseTlProfile(FULL_PROFILE_PAGE, "testuser", TL_HOSTNAME)
     expect(stats.username).toBe("testuser")
-    expect(stats.uploadedBytes).toBe(10_500_000_000n)
-    expect(stats.downloadedBytes).toBe(5_250_000_000n)
+    expect(stats.uploadedBytes).toBe(11_274_289_152n)
+    expect(stats.downloadedBytes).toBe(5_637_144_576n)
     expect(stats.ratio).toBeCloseTo(2.0)
-    expect(stats.bufferBytes).toBe(10_500_000_000n - 5_250_000_000n)
+    expect(stats.bufferBytes).toBe(11_274_289_152n - 5_637_144_576n)
+  })
+
+  it("reads TorrentLeech's decimal labels as binary units", () => {
+    // The site lists a 22,622,263,134-byte torrent as "21.07 GB": its "GB" is GiB.
+    const page = PROFILE_HTML.replace(
+      '<span class="profile-info-details profile-uploaded-details">10.5 GB</span>',
+      '<span class="profile-info-details profile-uploaded-details">21.07 GB</span>'
+    ).replace(
+      '<span class="profile-info-details">5.25 GB</span>',
+      '<span class="profile-info-details">512 MB</span>'
+    )
+    const stats = parseTlProfile(page, "testuser", TL_HOSTNAME)
+    expect(stats.uploadedBytes).toBe(22_623_740_232n) // 21.07 × 1024³, rounded
+    expect(stats.downloadedBytes).toBe(536_870_912n) // 512 × 1024²
   })
 
   it("reads downloaded bytes from a span with no profile-downloaded-details class", () => {
@@ -118,7 +132,7 @@ describe("parseTlProfile", () => {
       '<span class="profile-info-details">5.25 GB</span>',
       '<span class="profile-info-details profile-downloaded-details">1.25 GB</span>'
     )
-    expect(parseTlProfile(symmetric, "testuser", TL_HOSTNAME).downloadedBytes).toBe(1_250_000_000n)
+    expect(parseTlProfile(symmetric, "testuser", TL_HOSTNAME).downloadedBytes).toBe(1_342_177_280n)
   })
 
   it("reads the user class from the badge, not the Classic TL nav link", () => {
@@ -200,7 +214,7 @@ describe("parseTlProfile", () => {
       <div class="profile-downloaded"><span class="profile-info-details">0 B</span></div>
     </body></html>`
     const stats = parseTlProfile(noRatioCell, "testuser", TL_HOSTNAME)
-    expect(stats.uploadedBytes).toBe(250_000_000_000n)
+    expect(stats.uploadedBytes).toBe(268_435_456_000n)
     expect(stats.downloadedBytes).toBe(0n)
     expect(stats.ratio).toBe(Infinity)
   })
@@ -264,7 +278,7 @@ describe("parseTlProfile", () => {
     )
     const stats = parseTlProfile(zeroUpload, "testuser", TL_HOSTNAME)
     expect(stats.uploadedBytes).toBe(0n)
-    expect(stats.downloadedBytes).toBe(5_250_000_000n)
+    expect(stats.downloadedBytes).toBe(5_637_144_576n)
     expect(stats.ratio).toBe(0)
   })
 
@@ -374,7 +388,7 @@ describe("TorrentleechAdapter.fetchStats", () => {
     const stats = await adapter.fetchStats("https://www.torrentleech.org", validToken, "")
 
     expect(stats.username).toBe("testuser")
-    expect(stats.uploadedBytes).toBe(10_500_000_000n)
+    expect(stats.uploadedBytes).toBe(11_274_289_152n)
     expect(fetchSpy).toHaveBeenCalledTimes(2)
 
     const loginCall = fetchSpy.mock.calls[0]

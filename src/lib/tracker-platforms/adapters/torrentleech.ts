@@ -1,7 +1,8 @@
 // src/lib/tracker-platforms/adapters/torrentleech.ts
 //
 // Functions: parseTlCredentials, login, textAfterNode, firstText, topBarCell, parenCount,
-//            trailingCount, parseTlProfile, fetchHtml, withTlSession, TorrentleechAdapter
+//            trailingCount, binaryUnits, parseTlProfile, fetchHtml, withTlSession,
+//            TorrentleechAdapter
 
 import { type HTMLElement as ParsedElement, parse as parseHtml } from "node-html-parser"
 import { computeBufferBytes, computeRatio } from "@/lib/data-transforms"
@@ -199,6 +200,21 @@ function trailingCount(text: string): number | null {
   return parseInt(matches[matches.length - 1].replace(/,/g, ""), 10)
 }
 
+/**
+ * TorrentLeech prints binary quantities under decimal labels: a
+ * 22,622,263,134-byte torrent is listed as "21.07 GB" on its own page, which is
+ * 21.07 GiB. The profile totals come from the same formatter, so KB, MB, GB and
+ * TB are read as their binary units. Read as decimal, every figure lands about
+ * 7.4 % low at GB and 10 % low at TB against what the site shows.
+ */
+const TL_BINARY_UNITS: Record<string, string> = { KB: "KiB", MB: "MiB", GB: "GiB", TB: "TiB" }
+
+function binaryUnits(text: string): string {
+  return text
+    .trim()
+    .replace(/\s*([KMGT]B)$/i, (_match, unit: string) => ` ${TL_BINARY_UNITS[unit.toUpperCase()]}`)
+}
+
 /** @internal Used by tests. */
 export function parseTlProfile(html: string, username: string, hostname: string): TrackerStats {
   if (html.includes("/user/account/login")) {
@@ -240,8 +256,8 @@ export function parseTlProfile(html: string, username: string, hostname: string)
     throw new Error(`Unexpected response from ${hostname}: unreadable downloaded byte total`)
   }
 
-  const uploadedBytes = parseBytes(uploadedText)
-  const downloadedBytes = parseBytes(downloadedText)
+  const uploadedBytes = parseBytes(binaryUnits(uploadedText))
+  const downloadedBytes = parseBytes(binaryUnits(downloadedText))
 
   // Active seeding/leeching counts appear only in the top bar, alongside the
   // size totals they are parenthesised after.
