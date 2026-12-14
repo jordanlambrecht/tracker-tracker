@@ -6,7 +6,7 @@ export const dreadvault: TrackerRegistryEntry = {
   // ── Identity ────────────────────────────────────────────────────────
   slug: "dreadvault",
   name: "DreadVault",
-  abbreviation: "DV",
+  abbreviation: "DVL",
   url: "https://dreadvault.org",
   description: "Private tracker for horror movies and TV.",
 
@@ -86,8 +86,21 @@ export const dreadvault: TrackerRegistryEntry = {
       outsideLadder: "above",
     },
   ],
-  releaseGroups: [],
-  bannedGroups: ["YTS", "YIFY", "RARBG", "VXT", "BONE", "NeoNoir", "PSA", "EVO"],
+  releaseGroups: ["DVL"],
+  bannedGroups: [
+    "YTS",
+    "YIFY",
+    "RARBG",
+    "VXT",
+    "BONE",
+    "NeoNoir",
+    "PSA",
+    "EVO",
+    "FGT",
+    "AOC",
+    "LAMA",
+    "AOS",
+  ],
   notableMembers: [],
 
   // ── Rules ───────────────────────────────────────────────────────────
@@ -99,8 +112,8 @@ export const dreadvault: TrackerRegistryEntry = {
   },
 
   // ── Status ──────────────────────────────────────────────────────────
-  warning: true,
-  warningNote: "Unverified. Not tested against a live account.",
+  warning: false,
+  warningNote: "",
 
   // ── Flags ───────────────────────────────────────────────────────────
   draft: false,

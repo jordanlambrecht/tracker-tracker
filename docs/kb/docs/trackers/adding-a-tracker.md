@@ -23,7 +23,7 @@ Click the **+** button next to "Trackers" in the sidebar, or go to `/trackers/ne
     | Blutopia           | BLU          |
     | Concertos          | CON          |
     | DarkPeers          | DP           |
-    | DreadVault         | DV           |
+    | DreadVault         | DVL          |
     | InfinityHD         | IHD          |
     | LST                | LST          |
     | Luminarr           | LUME         |
