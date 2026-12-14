@@ -39,6 +39,7 @@ export * from "./luminarr"
 export * from "./morethantv"
 export * from "./myanonamouse"
 export * from "./nebulance"
+export * from "./nightbloom"
 export * from "./oldtoons"
 export * from "./onlyencodes"
 export * from "./orpheus"
@@ -102,6 +103,7 @@ import { luminarr } from "./luminarr"
 import { morethantv } from "./morethantv"
 import { myanonamouse } from "./myanonamouse"
 import { nebulance } from "./nebulance"
+import { nightbloom } from "./nightbloom"
 import { oldtoons } from "./oldtoons"
 import { onlyencodes } from "./onlyencodes"
 import { orpheus } from "./orpheus"
@@ -166,6 +168,7 @@ export const ALL_TRACKERS: TrackerRegistryEntry[] = [
   morethantv,
   myanonamouse,
   nebulance,
+  nightbloom,
   oldtoons,
   onlyencodes,
   orpheus,
