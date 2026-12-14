@@ -124,6 +124,12 @@ Click the **+** button next to "Trackers" in the sidebar, or go to `/trackers/ne
     | --------- | ------------ |
     | HAWKE-UNO | HU           |
 
+=== "HD-Space"
+
+    | Name     | Abbreviation |
+    | -------- | ------------ |
+    | HD-Space | HDS          |
+
 === "IPTorrents"
 
     | Name       | Abbreviation |
