@@ -2125,3 +2125,118 @@ describe("deep poll backs off after a sync store refusal", () => {
     })
   })
 })
+
+// ---------------------------------------------------------------------------
+// Checkpoint baseline for torrents added today
+//
+// The checkpoint is the day's starting counters. A torrent that did not exist
+// at midnight has none, so its baseline is zero: recording its current totals
+// instead made a torrent that completed inside one poll interval show 0 for the
+// day in today.ts and vanish from the movers.
+// ---------------------------------------------------------------------------
+
+describe("deepPollClient checkpoint baseline", () => {
+  const YESTERDAY_TORRENT = {
+    hash: "old",
+    name: "Old.mkv",
+    state: "uploading",
+    tags: "aither",
+    uploaded: 100,
+    downloaded: 50,
+    uploadSpeed: 0,
+    downloadSpeed: 0,
+    addedAt: Math.floor(Date.now() / 1000) - 3 * 24 * 60 * 60,
+    tracker: "https://aither.cc/announce",
+  }
+
+  // Added and completed today, already at 100 % when first polled.
+  const TODAY_TORRENT = {
+    hash: "new",
+    name: "New.epub",
+    state: "uploading",
+    tags: "aither",
+    uploaded: 10,
+    downloaded: 500,
+    uploadSpeed: 0,
+    downloadSpeed: 0,
+    addedAt: Math.floor(Date.now() / 1000),
+    tracker: "https://aither.cc/announce",
+  }
+
+  // No addedAt at all (a client adapter that does not report it).
+  const UNDATED_TORRENT = {
+    hash: "undated",
+    name: "Undated.mkv",
+    state: "uploading",
+    tags: "aither",
+    uploaded: 7,
+    downloaded: 9,
+    uploadSpeed: 0,
+    downloadSpeed: 0,
+    tracker: "https://aither.cc/announce",
+  }
+
+  function setupCheckpointMocks(torrents: unknown[]) {
+    mockDbSelectSequence(MOCK_CLIENT)
+    ;(getStoreRevision as ReturnType<typeof vi.fn>).mockReturnValue(0)
+    mockAdapter.getDeltaSync.mockResolvedValue(MOCK_MAINDATA_RESPONSE)
+    ;(applyMaindataUpdate as ReturnType<typeof vi.fn>).mockReturnValue(undefined)
+    ;(getFilteredTorrents as ReturnType<typeof vi.fn>).mockImplementation(
+      (_url: string, pred: (t: unknown) => boolean) => torrents.filter(pred)
+    )
+    ;(aggregateByTag as ReturnType<typeof vi.fn>).mockReturnValue(MOCK_STATS)
+
+    const insertPayloads: unknown[] = []
+    ;(db.insert as ReturnType<typeof vi.fn>).mockImplementation(() => ({
+      values: vi.fn((payload: unknown) => {
+        insertPayloads.push(payload)
+        return Object.assign(Promise.resolve(undefined), {
+          onConflictDoNothing: vi.fn().mockResolvedValue(undefined),
+        })
+      }),
+    }))
+    mockDbUpdateClient()
+
+    return { insertPayloads }
+  }
+
+  type Checkpoint = { hash: string; uploadedStart: bigint; downloadedStart: bigint }
+
+  function checkpointsFrom(insertPayloads: unknown[]): Checkpoint[] {
+    return (insertPayloads.filter(Array.isArray).flat() as Partial<Checkpoint>[]).filter(
+      (row): row is Checkpoint => typeof row.uploadedStart === "bigint"
+    )
+  }
+
+  beforeEach(() => {
+    vi.resetAllMocks()
+    mockAdapter.getDeltaSync.mockResolvedValue(MOCK_MAINDATA_RESPONSE)
+    mockAdapter.getTransferInfo.mockResolvedValue({ uploadSpeed: 0, downloadSpeed: 0 })
+    mockAdapter.getTorrents.mockResolvedValue([])
+    vi.mocked(isStoreInitialized).mockReturnValue(true)
+    clearFailureLogGate()
+  })
+
+  it("baselines a torrent added today at zero and an older one at its counters", async () => {
+    const { insertPayloads } = setupCheckpointMocks([YESTERDAY_TORRENT, TODAY_TORRENT])
+
+    await deepPollClient(1, makeEncryptionKey(), ["aither"])
+
+    const byHash = Object.fromEntries(checkpointsFrom(insertPayloads).map((c) => [c.hash, c]))
+
+    expect(byHash.old.uploadedStart).toBe(100n)
+    expect(byHash.old.downloadedStart).toBe(50n)
+    expect(byHash.new.uploadedStart).toBe(0n)
+    expect(byHash.new.downloadedStart).toBe(0n)
+  })
+
+  it("keeps the current counters when the torrent carries no addedAt", async () => {
+    const { insertPayloads } = setupCheckpointMocks([UNDATED_TORRENT])
+
+    await deepPollClient(1, makeEncryptionKey(), ["aither"])
+
+    const [checkpoint] = checkpointsFrom(insertPayloads)
+    expect(checkpoint.uploadedStart).toBe(7n)
+    expect(checkpoint.downloadedStart).toBe(9n)
+  })
+})

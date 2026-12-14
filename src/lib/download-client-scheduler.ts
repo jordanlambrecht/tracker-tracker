@@ -42,6 +42,7 @@
 import { eq, lt, sql } from "drizzle-orm"
 import cron, { type ScheduledTask } from "node-cron"
 import { markAppStopped, touchAppLiveness } from "@/lib/app-liveness"
+import { isUnixTimestampOnDate } from "@/lib/data-transforms"
 import { db } from "@/lib/db"
 import {
   appSettings,
@@ -471,14 +472,23 @@ export async function deepPollClient(
           await db
             .insert(torrentDailyCheckpoints)
             .values(
-              checkpointable.slice(i, i + CHUNK).map((t) => ({
-                clientId,
-                hash: t.hash,
-                name: t.name,
-                checkpointDate,
-                uploadedStart: BigInt(t.uploaded),
-                downloadedStart: BigInt(t.downloaded),
-              }))
+              checkpointable.slice(i, i + CHUNK).map((t) => {
+                // A torrent added today has no start-of-day counters: it did not
+                // exist at midnight, so every byte it has moved is today's. Its
+                // current totals as the baseline credit it with nothing, and one
+                // that finished inside a single poll interval never reaches the
+                // movers while addedToday and completedToday still count it.
+                const addedToday =
+                  typeof t.addedAt === "number" && isUnixTimestampOnDate(t.addedAt, checkpointDate)
+                return {
+                  clientId,
+                  hash: t.hash,
+                  name: t.name,
+                  checkpointDate,
+                  uploadedStart: addedToday ? 0n : BigInt(t.uploaded),
+                  downloadedStart: addedToday ? 0n : BigInt(t.downloaded),
+                }
+              })
             )
             .onConflictDoNothing()
         }
