@@ -27,6 +27,7 @@ Click the **+** button next to "Trackers" in the sidebar, or go to `/trackers/ne
     | InfinityHD         | IHD          |
     | LST                | LST          |
     | Luminarr           | LUME         |
+    | Nightbloom         | NBM          |
     | OldToons           | OT           |
     | OnlyEncodes        | OE           |
     | Racing4Everyone    | R4E          |
