@@ -238,6 +238,10 @@ export interface RetrotoonPlatformMeta {
   hnrCleanupTokens?: number
 }
 
+export interface YemaPTPlatformMeta {
+  invites?: number
+}
+
 export interface C411PlatformMeta {
   /** `download.allowed`: false while the tracker refuses downloads. */
   canDownload?: boolean
@@ -285,6 +289,7 @@ export type PlatformMeta =
   | FileListPlatformMeta
   | Unit3dPlatformMeta
   | RetrotoonPlatformMeta
+  | YemaPTPlatformMeta
   | C411PlatformMeta
   | AnimeBytesPlatformMeta
 
@@ -300,6 +305,7 @@ export interface PlatformMetaMap {
   filelist: FileListPlatformMeta
   unit3d: Unit3dPlatformMeta
   retrotoon: RetrotoonPlatformMeta
+  yemapt: YemaPTPlatformMeta
   c411: C411PlatformMeta
   animebytes: AnimeBytesPlatformMeta
 }

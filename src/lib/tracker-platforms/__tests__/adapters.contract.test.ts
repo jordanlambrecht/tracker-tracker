@@ -31,6 +31,7 @@ const CREDENTIALS: Record<string, string> = {
   hawke: CANARY,
   animebytes: JSON.stringify({ token: CANARY, username: "someone" }),
   tr4ker: CANARY,
+  yemapt: CANARY,
   c411: CANARY,
   mam: CANARY,
   avistaz: cookieBlob({ username: "someone" }),
