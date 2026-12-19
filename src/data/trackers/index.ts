@@ -22,6 +22,7 @@ export * from "./cinemaz"
 export * from "./concertos"
 export * from "./darkpeers"
 export * from "./digitalcore"
+export * from "./dirtybytes"
 export * from "./dreadvault"
 export * from "./empornium"
 export * from "./exoticaz"
@@ -85,6 +86,7 @@ import { cinemaz } from "./cinemaz"
 import { concertos } from "./concertos"
 import { darkpeers } from "./darkpeers"
 import { digitalcore } from "./digitalcore"
+import { dirtybytes } from "./dirtybytes"
 import { dreadvault } from "./dreadvault"
 import { empornium } from "./empornium"
 import { exoticaz } from "./exoticaz"
@@ -149,6 +151,7 @@ export const ALL_TRACKERS: TrackerRegistryEntry[] = [
   concertos,
   darkpeers,
   digitalcore,
+  dirtybytes,
   dreadvault,
   empornium,
   exoticaz,
