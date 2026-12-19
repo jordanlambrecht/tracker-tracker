@@ -20,6 +20,7 @@ Click the **+** button next to "Trackers" in the sidebar, or go to `/trackers/ne
     | Name               | Abbreviation |
     | ------------------ | ------------ |
     | Aither             | ATH          |
+    | AnimeCove          | AC           |
     | Blutopia           | BLU          |
     | Concertos          | CON          |
     | DarkPeers          | DP           |
