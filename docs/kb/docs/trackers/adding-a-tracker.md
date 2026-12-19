@@ -45,6 +45,7 @@ Click the **+** button next to "Trackers" in the sidebar, or go to `/trackers/ne
     | Name              | Abbreviation |
     | ----------------- | ------------ |
     | AlphaRatio        | AR           |
+    | BJ-Share          | BJ           |
     | Empornium         | EMP          |
     | Great Poster Wall | GPW          |
     | MoreThanTV        | MTV          |
