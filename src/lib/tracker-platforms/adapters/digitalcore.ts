@@ -135,9 +135,19 @@ function dcFlag<T extends string | number>(value: T | undefined, truthy: T): boo
   return value === undefined ? undefined : value === truthy
 }
 
-/** An unmapped id shows as sent; with no id there is no class to show. */
-function dcClassNameFromId(classId: unknown): string | null {
+/**
+ * The site's own name for the id first: /api/v1/status sends the class names
+ * in settings.sectionClassNames, and DirtyBytes runs the same code with its
+ * own class names. DC_CLASS_MAP covers a status that carries no names. An
+ * unmapped id shows as sent; with no id there is no class to show.
+ */
+function dcClassNameFromId(
+  classId: unknown,
+  siteClassNames?: Record<string, string>
+): string | null {
   if (classId == null || (typeof classId === "string" && classId.trim() === "")) return null
+  const siteName = siteClassNames?.[String(classId)]
+  if (typeof siteName === "string" && siteName.trim() !== "") return siteName.trim()
   return DC_CLASS_MAP[String(classId)] ?? `Class ${classId}`
 }
 
@@ -175,7 +185,11 @@ interface DCStatusUser {
 
 interface DCStatusResponse {
   user: DCStatusUser
-  settings: { serverTime: number; donatedAmount?: number }
+  settings: {
+    serverTime: number
+    donatedAmount?: number
+    sectionClassNames?: Record<string, string>
+  }
 }
 
 interface DCUserResponse {
@@ -329,7 +343,7 @@ export class DigitalCoreAdapter implements TrackerAdapter {
 
     const stats: TrackerStats = {
       username: user.username,
-      group: dcClassNameFromId(user.class),
+      group: dcClassNameFromId(user.class, statusData.settings?.sectionClassNames),
       uploadedBytes: uploaded,
       downloadedBytes: downloaded,
       ratio: computeRatio(uploaded, downloaded),

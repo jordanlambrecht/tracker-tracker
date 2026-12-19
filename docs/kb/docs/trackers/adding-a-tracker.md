@@ -87,6 +87,7 @@ Click the **+** button next to "Trackers" in the sidebar, or go to `/trackers/ne
     | Name             | Abbreviation |
     | ---------------- | ------------ |
     | DigitalCore.Club | DCC          |
+    | DirtyBytes       |              |
 
 === "RetroToon"
 

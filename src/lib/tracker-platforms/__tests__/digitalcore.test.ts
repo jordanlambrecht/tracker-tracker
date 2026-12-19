@@ -628,6 +628,43 @@ describe("DigitalCoreAdapter.fetchStats - class ID mapping", () => {
     })
   }
 
+  it("names the class from the status response's own sectionClassNames", async () => {
+    // DirtyBytes runs DigitalCore's code with its own class names, which its
+    // status sends in settings.sectionClassNames. Class 0 there is "Peeker".
+    const status = mockStatusResponse({ class: 0 })
+    vi.spyOn(global, "fetch")
+      .mockResolvedValueOnce(
+        mockResponse({
+          ...status,
+          settings: {
+            ...status.settings,
+            sectionClassNames: { "0": "Peeker", "10": "Flirt", "29": "Developer" },
+          },
+        })
+      )
+      .mockResolvedValueOnce(mockResponse(mockUserProfileResponse({ class: 0 })))
+
+    const stats = await adapter.fetchStats("https://dirtybytes.net", validToken, "")
+
+    expect(stats.group).toBe("Peeker")
+  })
+
+  it("falls back to the built-in names when sectionClassNames lacks the id", async () => {
+    const status = mockStatusResponse({ class: 20 })
+    vi.spyOn(global, "fetch")
+      .mockResolvedValueOnce(
+        mockResponse({
+          ...status,
+          settings: { ...status.settings, sectionClassNames: { "0": "Peeker", "20": "  " } },
+        })
+      )
+      .mockResolvedValueOnce(mockResponse(mockUserProfileResponse()))
+
+    const stats = await adapter.fetchStats("https://digitalcore.club", validToken, "")
+
+    expect(stats.group).toBe("Viceroy")
+  })
+
   it("falls back to 'Class N' for an unknown class ID", async () => {
     vi.spyOn(global, "fetch")
       .mockResolvedValueOnce(mockResponse(mockStatusResponse({ class: 99 })))
