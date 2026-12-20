@@ -27,6 +27,7 @@ export const animecove: TrackerRegistryEntry = {
   // ── External Links ──────────────────────────────────────────────────
   trackerHubSlug: "",
   statusPageUrl: "",
+  announceHosts: ["animecove.moe"],
 
   // ── Community ───────────────────────────────────────────────────────
   // From /stats/groups/requirements. The upload road and the seeding road
