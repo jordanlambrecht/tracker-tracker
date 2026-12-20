@@ -33,6 +33,7 @@ Click the **+** button next to "Trackers" in the sidebar, or go to `/trackers/ne
     | ReelFliX           | RFX          |
     | Retro Movies Club  | RMC          |
     | RocketHD           | RHD          |
+    | SAMARITANO         | SAM          |
     | SeedCore           |              |
     | seedpool           | SP           |
     | SkipTheCommercials | STC          |
