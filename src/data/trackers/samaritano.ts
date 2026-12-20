@@ -6,7 +6,7 @@ export const samaritano: TrackerRegistryEntry = {
   // ── Identity ────────────────────────────────────────────────────────
   slug: "samaritano",
   name: "SAMARITANO",
-  abbreviation: "",
+  abbreviation: "SAM",
   url: "https://samaritano.cc",
   description:
     "Brazilian general tracker covering movies, TV, anime, games, apps, paid courses and study material. UNIT3D. Portuguese-language community.",
