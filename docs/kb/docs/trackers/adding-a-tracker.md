@@ -176,6 +176,9 @@ Location varies by platform:
 
     Gazelle shows keys only once when created, so copy it right away.
 
+    !!! info "BJ-Share uses session cookies"
+        BJ-Share's API keys are scoped to Download or IRC, and neither can read stats. Tracker Tracker asks for your browser cookies instead: open DevTools (F12) → Network → any request to the site → copy the full Cookie header value. Add the tracker from the browser you are logged in with, since the cookies are sent with that browser's User-Agent. If polling fails with "Session expired," log in again and re-copy the cookies.
+
     !!! tip "Scoped keys"
         Some Gazelle forks support limited-permission keys. Since Tracker Tracker only reads your stats, read-only access is enough.
 

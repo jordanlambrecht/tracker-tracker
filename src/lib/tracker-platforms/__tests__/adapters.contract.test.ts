@@ -58,6 +58,13 @@ const adapterSource = (platform: string) =>
   fs.readFileSync(path.join(ADAPTERS_DIR, `${platform}.ts`), "utf8")
 
 /**
+ * Platforms whose source parses a blob only under a registry auth style, so
+ * their default credential, which these cases drive, is still a plain token.
+ * Gazelle's "cookie" style is covered in gazelle.test.ts.
+ */
+const BLOB_ONLY_BY_AUTH_STYLE = new Set(["gazelle"])
+
+/**
  * Platforms whose credential is a JSON blob, so a malformed one must throw.
  *
  * Read from the adapter sources, not hand-listed: the case below sits inside an
@@ -68,7 +75,11 @@ const adapterSource = (platform: string) =>
  * calling `parseCredentialJson`.
  */
 const JSON_BLOB_PLATFORMS = new Set(
-  PLATFORMS.filter((p) => /parseCredentialJson|JSON\.parse\(apiToken/.test(adapterSource(p)))
+  PLATFORMS.filter(
+    (p) =>
+      !BLOB_ONLY_BY_AUTH_STYLE.has(p) &&
+      /parseCredentialJson|JSON\.parse\(apiToken/.test(adapterSource(p))
+  )
 )
 
 /**

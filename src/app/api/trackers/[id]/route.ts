@@ -218,7 +218,7 @@ export async function PATCH(request: Request, props: RouteContext) {
     if (!site) {
       return NextResponse.json({ error: TRACKER_UNLINKED_ERROR }, { status: 400 })
     }
-    const maxTokenLength = maxTokenLengthFor(site?.platform)
+    const maxTokenLength = maxTokenLengthFor(site.platform, site.entry.gazelleAuthStyle)
     const tokenErr = validateMaxLength(trimmedToken, maxTokenLength, "API token")
     if (tokenErr) return tokenErr
     const key = decodeKey(auth)

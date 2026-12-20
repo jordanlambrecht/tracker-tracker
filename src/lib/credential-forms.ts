@@ -9,7 +9,7 @@
 // looks like, and what gets stored. Client-safe: it imports no adapter code.
 // ---------------------------------------------------------------------------
 
-import type { PlatformType } from "@/data/platform-types"
+import type { GazelleAuthStyle, PlatformType } from "@/data/platform-types"
 import { LARGE_TOKEN_MAX, TRACKER_TOKEN_MAX } from "@/lib/limits"
 import { validateCookieHeader } from "@/lib/tracker-credentials/cookie-header"
 import { validateHeaderToken } from "@/lib/tracker-credentials/header-token"
@@ -366,15 +366,53 @@ export const CREDENTIAL_FORMS = {
 } satisfies Record<PlatformType, CredentialForm>
 
 /**
+ * A Gazelle fork whose API keys cannot read stats (BJ-Share scopes them to
+ * downloads and IRC), set by `gazelleAuthStyle: "cookie"`. Same blob as the
+ * cookies platforms, which the Gazelle adapter parses in cookie mode.
+ */
+const GAZELLE_COOKIE_FORM: CredentialForm = {
+  kind: "cookies",
+  example: "session=abc123",
+  extraCookieNames: ["session"],
+  // The index carries no join date and no id to enrich with, so it is typed in.
+  hidesJoinDate: false,
+  dialog: {
+    secret: {
+      label: "Browser Cookies",
+      tooltip:
+        "This tracker's API keys only download torrents, so stats are read from your logged-in session. Open DevTools (F12) → Network → any request to the site → copy the full Cookie header value.",
+      docs: true,
+      placeholder: "__cfbbid=1234567890; session=abc123def456...",
+      rows: 3,
+    },
+  },
+  sheet: {
+    secret: {
+      label: "Browser Cookies",
+      tooltip:
+        "Open DevTools (F12) → Network → any request to the site → copy the full Cookie header value.",
+      docs: true,
+      placeholder: "__cfbbid=1234567890; session=abc123def456...",
+      rows: 3,
+    },
+  },
+}
+
+/** The entry fields that pick a credential form beyond its platform. */
+interface CredentialFormEntry {
+  platform: PlatformType
+  gazelleEnrich?: boolean
+  gazelleAuthStyle?: GazelleAuthStyle
+}
+
+/**
  * Enrichment is switched on per tracker rather than per platform, so whether a
  * Gazelle row hides the Join Date cannot be read from the table alone. The
  * settings sheet passes a stored row's platform, so the lookup keeps the
  * unknown-platform fallback.
  */
-export function credentialFormFor(entry: {
-  platform: PlatformType
-  gazelleEnrich?: boolean
-}): CredentialForm {
+export function credentialFormFor(entry: CredentialFormEntry): CredentialForm {
+  if (entry.platform === "gazelle" && entry.gazelleAuthStyle === "cookie") return GAZELLE_COOKIE_FORM
   const form = credentialFormForPlatform(entry.platform)
   return entry.gazelleEnrich ? { ...form, hidesJoinDate: true } : form
 }
@@ -407,9 +445,18 @@ const CREDENTIAL_CAP: Record<CredentialKind, number> = {
   login: LARGE_TOKEN_MAX,
 }
 
-/** The routes' cap on a stored credential. An unknown platform gets the token cap. */
-export function maxTokenLengthFor(platform: string | null | undefined): number {
+/**
+ * The routes' cap on a stored credential. An unknown platform gets the token
+ * cap. A cookie-mode Gazelle entry stores a cookies blob, so it takes that cap.
+ */
+export function maxTokenLengthFor(
+  platform: string | null | undefined,
+  gazelleAuthStyle?: GazelleAuthStyle
+): number {
   if (!platform) return TRACKER_TOKEN_MAX
+  if (platform === "gazelle" && gazelleAuthStyle === "cookie") {
+    return CREDENTIAL_CAP[GAZELLE_COOKIE_FORM.kind]
+  }
   return CREDENTIAL_CAP[credentialFormForPlatform(platform).kind]
 }
 

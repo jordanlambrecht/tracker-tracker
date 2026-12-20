@@ -12,9 +12,11 @@ export const bjshare: TrackerRegistryEntry = {
     "Large Brazilian general tracker covering movies, TV, anime, games, apps, courses, books and adult content. Gazelle. Portuguese-language community.",
 
   // ── Platform & API ──────────────────────────────────────────────────
-  // Enrichment is a no-op here: the index response carries no user id and
-  // profiles are addressed by username, so action=user has no id to look up.
+  // API keys are scoped to Download or IRC and neither reads ajax.php, so the
+  // index is read with the logged-in session cookie. Enrichment is a no-op:
+  // the index carries no user id and profiles are addressed by username.
   platform: "gazelle",
+  gazelleAuthStyle: "cookie",
   gazelleEnrich: true,
   apiPath: "/ajax.php",
 
