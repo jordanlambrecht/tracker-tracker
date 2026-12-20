@@ -292,6 +292,33 @@ export const CREDENTIAL_FORMS = {
     },
   },
 
+  shakaw: {
+    kind: "cookies",
+    example: "tbshakaw_iddu=12345; tbshakaw_spasse=abc123; PHPSESSID=def456",
+    extraCookieNames: ["tbshakaw_iddu", "tbshakaw_spasse"],
+    hidesJoinDate: true,
+    dialog: {
+      secret: {
+        label: "Browser Cookies",
+        tooltip:
+          "ShaKaw has no API, so stats are read from your logged-in session. Open DevTools (F12) → Network → any request to the site → copy the full Cookie header value.",
+        docs: true,
+        placeholder: "tbshakaw_iddu=12345; tbshakaw_spasse=abc123...; PHPSESSID=def456...",
+        rows: 3,
+      },
+    },
+    sheet: {
+      secret: {
+        label: "Browser Cookies",
+        tooltip:
+          "Open DevTools (F12) → Network → any request to ShaKaw → copy the full Cookie header value.",
+        docs: true,
+        placeholder: "tbshakaw_iddu=12345; tbshakaw_spasse=abc123...; PHPSESSID=def456...",
+        rows: 3,
+      },
+    },
+  },
+
   torrentleech: {
     kind: "login",
     hidesJoinDate: false,
