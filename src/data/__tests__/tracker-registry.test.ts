@@ -361,7 +361,7 @@ describe("tracker registry", () => {
       for (const tracker of ALL_TRACKERS) {
         if (tracker.gazelleAuthStyle === undefined) continue
         expect(tracker.platform).toBe("gazelle")
-        expect(["token", "raw"]).toContain(tracker.gazelleAuthStyle)
+        expect(["token", "raw", "cookie"]).toContain(tracker.gazelleAuthStyle)
       }
     })
   })

@@ -45,7 +45,7 @@ export const mytracker: TrackerRegistryEntry = {
   // ── Platform & API ──────────────────────────────────────────────────
   platform: "unit3d", // "unit3d" | "gazelle" | "ggn" | "nebulance" | "mam" | "avistaz" | "digitalcore" | "filelist" | "btn" | "iptorrents" | "torrentleech" | "hawke" | "retrotoon" | "tr4ker" | "c411" | "animebytes" | "luminance" | "custom"
   // Platform-specific fields (uncomment for your platform):
-  //   gazelleAuthStyle: "token",   // gazelle only. "token" | "raw"
+  //   gazelleAuthStyle: "token",   // gazelle only. "token" | "raw" | "cookie"
   //   gazelleEnrich: true,         // gazelle only. Enables enrichment call
   //   unit3dAuthStyle: "bearer",   // unit3d only. "bearer" | "query"
   apiPath: "/api/user", // unit3d: "/api/user" | gazelle: "/ajax.php" | ggn: "/api.php"

@@ -55,7 +55,7 @@ export async function POST(request: Request, props: RouteContext) {
     return NextResponse.json({ error: "apiToken is required" }, { status: 400 })
   }
   const trimmedToken = apiToken.trim()
-  const tokenErr = validateMaxLength(trimmedToken, maxTokenLengthFor(entry.platform), "API token")
+  const tokenErr = validateMaxLength(trimmedToken, maxTokenLengthFor(entry.platform, entry.gazelleAuthStyle), "API token")
   if (tokenErr) return tokenErr
 
   try {

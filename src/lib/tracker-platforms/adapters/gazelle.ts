@@ -1,10 +1,11 @@
 // src/lib/tracker-platforms/adapters/gazelle.ts
 //
-// Functions: gazelleAuthHeader, readIndex, profileFailure, GazelleAdapter
+// Functions: gazelleAuthHeaders, fetchIndex, readIndex, profileFailure, GazelleAdapter
 
 import { computeBufferBytes, computeRatio, signedFloatBytesToBigInt } from "@/lib/data-transforms"
 import { GAZELLE_STATUS_ERROR } from "@/lib/error-utils"
 import { log } from "@/lib/logger"
+import { validateCookieHeader } from "@/lib/tracker-credentials/cookie-header"
 import { validateHeaderToken } from "@/lib/tracker-credentials/header-token"
 import type {
   DebugApiCall,
@@ -16,6 +17,8 @@ import type {
 import { adapterFetch } from "../helpers/adapter-fetch"
 import { requireBytes } from "../helpers/bytes"
 import { presentClass } from "../helpers/class-name"
+import { parseCredentialJson } from "../helpers/cookie-credentials"
+import { SessionExpiredError } from "../helpers/errors"
 import { pollError } from "../helpers/poll-error"
 
 interface GazelleUserStats {
@@ -108,11 +111,46 @@ interface GazelleUserResponse {
 
 /**
  * Most forks want the "token " prefix; a few take the key raw, which the
- * registry's auth style pins.
+ * registry's auth style pins. A "cookie" fork (BJ-Share) scopes its keys to
+ * downloads and IRC, so the slot holds the cookies form's blob instead and the
+ * session cookie goes out with the browser's own User-Agent.
  */
-function gazelleAuthHeader(apiToken: string, options?: FetchOptions): string {
+function gazelleAuthHeaders(apiToken: string, options?: FetchOptions): Record<string, string> {
+  if (options?.authStyle === "cookie") {
+    const { cookies, userAgent } = parseCredentialJson(apiToken, "Gazelle", [
+      "cookies",
+      "userAgent",
+    ] as const)
+    return {
+      Cookie: validateCookieHeader(cookies, {
+        extraCookieNames: ["session"],
+        example: "session=abc123",
+      }),
+      "User-Agent": userAgent,
+    }
+  }
   const trimmedToken = validateHeaderToken(apiToken)
-  return options?.authStyle === "raw" ? trimmedToken : `token ${trimmedToken}`
+  return { Authorization: options?.authStyle === "raw" ? trimmedToken : `token ${trimmedToken}` }
+}
+
+/**
+ * The index call. Logged out, a Gazelle site bounces ajax.php to its login
+ * page, so in cookie mode a redirect means the session expired.
+ */
+async function fetchIndex(
+  url: string,
+  hostname: string,
+  headers: Record<string, string>,
+  options?: FetchOptions
+): Promise<GazelleIndexResponse> {
+  try {
+    return await adapterFetch<GazelleIndexResponse>(url, hostname, options, headers)
+  } catch (err) {
+    if (options?.authStyle === "cookie" && err instanceof Error && /answered with a \d{3} redirect/.test(err.message)) {
+      throw new SessionExpiredError("Session expired. Browser cookies need to be refreshed")
+    }
+    throw err
+  }
 }
 
 /** The index response and its byte totals, or the error fetchStats fails the poll with. */
@@ -167,11 +205,9 @@ export class GazelleAdapter implements TrackerAdapter {
     url.searchParams.set("action", "index")
 
     const hostname = new URL(baseUrl).hostname
-    const authHeader = gazelleAuthHeader(apiToken, options)
+    const authHeaders = gazelleAuthHeaders(apiToken, options)
 
-    const data = await adapterFetch<GazelleIndexResponse>(url.toString(), hostname, options, {
-      Authorization: authHeader,
-    })
+    const data = await fetchIndex(url.toString(), hostname, authHeaders, options)
 
     const { response, uploaded, downloaded } = readIndex(data, hostname)
     const userStats = response.userstats
@@ -219,7 +255,7 @@ export class GazelleAdapter implements TrackerAdapter {
           const enriched = await this.fetchUserProfile(
             baseUrl,
             apiPath,
-            authHeader,
+            authHeaders,
             userId,
             hostname,
             options
@@ -261,7 +297,7 @@ export class GazelleAdapter implements TrackerAdapter {
     options?: FetchOptions
   ): Promise<DebugApiCall[]> {
     const hostname = new URL(baseUrl).hostname
-    const authHeader = gazelleAuthHeader(apiToken, options)
+    const authHeaders = gazelleAuthHeaders(apiToken, options)
     const calls: DebugApiCall[] = []
 
     // Call 1: Index
@@ -270,12 +306,7 @@ export class GazelleAdapter implements TrackerAdapter {
     let userId = options?.remoteUserId
 
     try {
-      const indexData = await adapterFetch<GazelleIndexResponse>(
-        indexUrl.toString(),
-        hostname,
-        options,
-        { Authorization: authHeader }
-      )
+      const indexData = await fetchIndex(indexUrl.toString(), hostname, authHeaders, options)
       const indexError = pollError(() => readIndex(indexData, hostname))
       calls.push({
         label: "Index",
@@ -311,7 +342,7 @@ export class GazelleAdapter implements TrackerAdapter {
           userUrl.toString(),
           hostname,
           options,
-          { Authorization: authHeader }
+          authHeaders
         )
         calls.push({
           label: "User Profile",
@@ -346,7 +377,7 @@ export class GazelleAdapter implements TrackerAdapter {
   private async fetchUserProfile(
     baseUrl: string,
     apiPath: string,
-    authHeader: string,
+    authHeaders: Record<string, string>,
     userId: number,
     hostname: string,
     options?: FetchOptions
@@ -366,9 +397,12 @@ export class GazelleAdapter implements TrackerAdapter {
     userUrl.searchParams.set("action", "user")
     userUrl.searchParams.set("id", String(userId))
 
-    const data = await adapterFetch<GazelleUserResponse>(userUrl.toString(), hostname, options, {
-      Authorization: authHeader,
-    })
+    const data = await adapterFetch<GazelleUserResponse>(
+      userUrl.toString(),
+      hostname,
+      options,
+      authHeaders
+    )
 
     const failure = profileFailure(data, hostname)
     const resp = data.response

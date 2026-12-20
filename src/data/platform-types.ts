@@ -50,6 +50,7 @@ export const DEFAULT_API_PATHS: Record<string, string> = {
  * sets them and buildFetchOptions passes them through; src/data must not need
  * to import from src/lib to describe its own rows.
  */
-export type GazelleAuthStyle = "token" | "raw"
+/** "cookie" is for a fork whose API keys cannot read stats: the key slot holds a session cookie. */
+export type GazelleAuthStyle = "token" | "raw" | "cookie"
 export type Unit3dAuthStyle = "bearer" | "query"
 export type NebulanceAuthParam = "api_key" | "apikey"

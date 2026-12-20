@@ -64,6 +64,29 @@ describe("credentialFormFor", () => {
     expect(credentialFormFor({ platform: "gazelle" }).hidesJoinDate).toBe(false)
   })
 
+  it("asks a cookie-mode gazelle tracker for its session cookie, with the Join Date field", () => {
+    const form = credentialFormFor({
+      platform: "gazelle",
+      gazelleEnrich: true,
+      gazelleAuthStyle: "cookie",
+    })
+    expect(form.kind).toBe("cookies")
+    expect(form.hidesJoinDate).toBe(false)
+    expect(validateCredentialValues(form, { ...EMPTY_CREDENTIAL_VALUES, cookies: "session" })).toMatch(
+      /cookie/i
+    )
+    const blob = buildCredentialBlob(
+      form,
+      { ...EMPTY_CREDENTIAL_VALUES, cookies: "Cookie: session=abc123" },
+      "Mozilla/5.0 Test"
+    )
+    expect(JSON.parse(blob)).toEqual({ cookies: "session=abc123", userAgent: "Mozilla/5.0 Test" })
+  })
+
+  it("keeps the token form for the other gazelle auth styles", () => {
+    expect(credentialFormFor({ platform: "gazelle", gazelleAuthStyle: "raw" }).kind).toBe("token")
+  })
+
   it("hides the Join Date field for exactly avistaz, c411, digitalcore, filelist, ggn, iptorrents, luminance, and retrotoon", () => {
     const hidden = VALID_PLATFORM_TYPES.filter((p) => CREDENTIAL_FORMS[p].hidesJoinDate)
     expect([...hidden].sort()).toEqual(
@@ -107,6 +130,11 @@ describe("maxTokenLengthFor", () => {
     ["luminance", LARGE_TOKEN_MAX], // login with a session cookie
   ])("caps %s at %i", (platform, cap) => {
     expect(maxTokenLengthFor(platform)).toBe(cap)
+  })
+
+  it("gives a cookie-mode gazelle entry the cookies cap", () => {
+    expect(maxTokenLengthFor("gazelle", "cookie")).toBe(LARGE_TOKEN_MAX)
+    expect(maxTokenLengthFor("gazelle", "token")).toBe(TRACKER_TOKEN_MAX)
   })
 
   it("gives the token cap when the platform is missing or unknown", () => {

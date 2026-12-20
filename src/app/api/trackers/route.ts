@@ -91,7 +91,7 @@ export async function POST(request: Request) {
   const nameErr = validateMaxLength(trimmedName, TRACKER_NAME_MAX, "Name")
   if (nameErr) return nameErr
 
-  const maxTokenLength = maxTokenLengthFor(entry.platform)
+  const maxTokenLength = maxTokenLengthFor(entry.platform, entry.gazelleAuthStyle)
   const tokenErr = validateMaxLength(trimmedApiToken, maxTokenLength, "API token")
   if (tokenErr) return tokenErr
 

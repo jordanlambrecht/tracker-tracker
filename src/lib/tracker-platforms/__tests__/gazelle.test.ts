@@ -234,6 +234,68 @@ describe("GazelleAdapter", () => {
     expect(headers.Authorization).toBe("my-secret-token")
   })
 
+  describe("cookie auth style", () => {
+    const blob = JSON.stringify({ cookies: "Cookie: session=abc123", userAgent: "Mozilla/5.0 Test" })
+
+    it("sends the session cookie and the browser's User-Agent, never an Authorization header", async () => {
+      const fetchSpy = vi.spyOn(global, "fetch").mockResolvedValueOnce({
+        ok: true,
+        json: async () => mockGazelleResponse(),
+      } as Response)
+
+      const stats = await adapter.fetchStats("https://bj-share.info", blob, "/ajax.php", {
+        authStyle: "cookie",
+      })
+
+      const headers = (fetchSpy.mock.calls[0][1] as RequestInit).headers as Record<string, string>
+      expect(headers.Cookie).toBe("session=abc123")
+      expect(headers["User-Agent"]).toBe("Mozilla/5.0 Test")
+      expect(headers.Authorization).toBeUndefined()
+      expect(stats.username).toBe("JohnDoe")
+    })
+
+    it("reads the login bounce as an expired session", async () => {
+      vi.spyOn(global, "fetch").mockResolvedValueOnce(
+        new Response(null, { status: 302, headers: { Location: "/login.php" } })
+      )
+
+      await expect(
+        adapter.fetchStats("https://bj-share.info", blob, "/ajax.php", { authStyle: "cookie" })
+      ).rejects.toThrow("Session expired. Browser cookies need to be refreshed")
+    })
+
+    it("keeps refusing a redirect in token mode, where it is not a session", async () => {
+      vi.spyOn(global, "fetch").mockResolvedValueOnce(
+        new Response(null, { status: 302, headers: { Location: "/login.php" } })
+      )
+
+      await expect(
+        adapter.fetchStats("https://redacted.sh", "my-secret-token", "/ajax.php")
+      ).rejects.toThrow("answered with a 302 redirect")
+    })
+
+    it("keeps a CR LF in the pasted cookie out of the request headers", async () => {
+      const fetchSpy = vi.spyOn(global, "fetch")
+      const injected = JSON.stringify({ cookies: "session=abc\r\nX: 1", userAgent: "UA" })
+
+      await expect(
+        adapter.fetchStats("https://bj-share.info", injected, "/ajax.php", { authStyle: "cookie" })
+      ).rejects.toThrow()
+      expect(fetchSpy).not.toHaveBeenCalled()
+    })
+
+    it("refuses a bare key where the cookies blob belongs, before any request", async () => {
+      const fetchSpy = vi.spyOn(global, "fetch")
+
+      await expect(
+        adapter.fetchStats("https://bj-share.info", "e83136aa-plain-key", "/ajax.php", {
+          authStyle: "cookie",
+        })
+      ).rejects.toThrow("Gazelle credentials must be a JSON object")
+      expect(fetchSpy).not.toHaveBeenCalled()
+    })
+  })
+
   it("captures giftTokens as freeleechTokens when userstats.freeleechTokens is absent", async () => {
     vi.spyOn(global, "fetch").mockResolvedValueOnce({
       ok: true,
