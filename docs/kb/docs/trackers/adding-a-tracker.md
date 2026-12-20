@@ -148,6 +148,12 @@ Click the **+** button next to "Trackers" in the sidebar, or go to `/trackers/ne
     | ---------------- | ------------ |
     | Cathode-Ray.Tube | CRT          |
 
+=== "ShaKaw"
+
+    | Name   | Abbreviation |
+    | ------ | ------------ |
+    | ShaKaw |              |
+
 !!! note "Draft entries"
     Some trackers show a dashed border saying "Stats tracking not yet supported." You can use them as quicklinks, but they won't poll yet.
 
@@ -316,6 +322,19 @@ Location varies by platform:
 
     !!! warning "Unverified"
         Luminance support hasn't been tested against a live account. If a poll fails or a stat looks wrong, open an issue naming the tracker.
+
+=== "ShaKaw"
+
+    ShaKaw has no API, so Tracker Tracker reads your profile page from your logged-in session.
+
+    1. Open [tracker.shakaw.com.br](https://tracker.shakaw.com.br) in your browser and log in
+    2. Open DevTools (F12 or Cmd+Option+I)
+    3. Go to the **Network** tab
+    4. Refresh the page
+    5. Click any request to `tracker.shakaw.com.br`
+    6. **Right-click** the `Cookie` request header and select **Copy Value**
+
+    Paste it into the Add Tracker dialog. The User-Agent gets captured automatically, so add or update ShaKaw from the same browser you are logged in with. When polling fails with "Session expired," log in again and paste a fresh cookie.
 
 !!! warning "Keep your token private"
     Your API token works like a password. Tracker Tracker encrypts it before storing it.
