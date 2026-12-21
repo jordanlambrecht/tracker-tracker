@@ -1,7 +1,7 @@
 // src/lib/tracker-platforms/adapters/hdspace.ts
 //
 // Functions: parseHdspaceCredentials, visibleText, headerBytes, panelDate,
-//            parseHdspacePanel, fetchHtml, HdspaceAdapter
+//            activeTorrents, parseHdspacePanel, fetchHtml, HdspaceAdapter
 
 import { computeBufferBytes, computeRatio } from "@/lib/data-transforms"
 import { parseBytes } from "@/lib/parser"
@@ -56,9 +56,10 @@ export function parseHdspaceCredentials(apiToken: string): HdspaceCredentials {
 // ---------------------------------------------------------------------------
 
 /**
- * The page as the text a reader sees. xbtit's header is a run of table cells
- * with unclosed tags and attribute-less elements, which a DOM parser nests
- * unpredictably, so the labels are matched in the flattened text instead.
+ * The page as the text a reader sees. The site has served the header as a run
+ * of table cells with unclosed tags and as spans with inline SVG icons, with
+ * the same labels in both, so the labels are matched in the flattened text
+ * and not through the markup.
  */
 function visibleText(html: string): string {
   return normalizeWhitespace(
@@ -112,13 +113,27 @@ const MONTHS = [
   "December",
 ]
 
-/** A panel row such as "Joined on: September 03, 2026, 17:10:02", as "2026-09-03". */
+/** A panel row such as "Joined on March 07, 2021, 11:32:07", as "2021-03-07". */
 function panelDate(text: string, label: string): string | undefined {
-  const match = text.match(new RegExp(`(?:^| )${label}: ?([A-Z][a-z]+) (\\d{1,2}), (\\d{4})`))
+  // The label is printed with and without a colon.
+  const match = text.match(new RegExp(`(?:^| )${label}:? ?([A-Z][a-z]+) (\\d{1,2}), (\\d{4})`))
   if (!match) return undefined
   const month = MONTHS.indexOf(match[1]) + 1
   if (month === 0) return undefined
   return `${match[3]}-${String(month).padStart(2, "0")}-${match[2].padStart(2, "0")}`
+}
+
+/**
+ * "Active Torrents <seed icon> 16 <leech icon> 0". The icons are images or
+ * inline SVG, so two bare counts are left once the tags are gone. An account
+ * with nothing active reads "Active Torrents None", which is the site saying
+ * zero of each. Undefined when the cell is absent or holds anything else.
+ */
+function activeTorrents(text: string): { seeding: number; leeching: number } | undefined {
+  const cell = text.match(/(?:^| )Active Torrents ?:? ?(?:(\d+) (\d+)|(None))(?= |$)/)
+  if (!cell) return undefined
+  if (cell[3]) return { seeding: 0, leeching: 0 }
+  return { seeding: Number.parseInt(cell[1], 10), leeching: Number.parseInt(cell[2], 10) }
 }
 
 /**
@@ -156,19 +171,20 @@ export function parseHdspacePanel(html: string, hostname: string): TrackerStats 
     throw new Error(`Unexpected response from ${hostname}: unreadable downloaded byte total`)
   }
 
-  const username = text.match(/(?:^| )Welcome back (\S+) \(Logout\)/)?.[1]
+  // "Welcome back alice Rank: Members Logout", or "Welcome back alice (Logout)"
+  // in the table layout, where the rank sits in a later cell.
+  const username = text.match(/(?:^| )Welcome back (\S+) (?:Rank:|\(Logout\))/)?.[1]
   if (!username) {
     throw new Error(
       `Unexpected response from ${hostname}: Could not find the username in the HD-Space header`
     )
   }
 
-  // "Rank: HD Spacer UP: 1.50 GB". The class runs up to the next header label.
-  const rank = text.match(/(?:^| )Rank: ?([^:]+?) UP:/)?.[1].trim()
+  // "Rank: HD Spacer Logout", or "Rank: HD Spacer UP: 1.50 GB" in the table
+  // layout. The class runs up to whichever label follows it.
+  const rank = text.match(/(?:^| )Rank: ?([^:]+?) (?:Logout|UP:)/)?.[1].trim()
 
-  // "Active Torrents : <seed icon> 16 <leech icon> 0". The icons are images, so
-  // two bare counts are left once the tags are gone.
-  const active = text.match(/(?:^| )Active Torrents ?: ?(\d+) (\d+)(?= |$)/)
+  const active = activeTorrents(text)
 
   const bonus = text.match(/(?:^| )Bonus: ?([\d,]+(?:\.\d+)?)(?= |$)/)?.[1]
 
@@ -184,8 +200,8 @@ export function parseHdspacePanel(html: string, hostname: string): TrackerStats 
     // grouped number or an infinity sign.
     ratio: computeRatio(uploadedBytes, downloadedBytes),
     bufferBytes: computeBufferBytes(uploadedBytes, downloadedBytes),
-    seedingCount: active ? Number.parseInt(active[1], 10) : null,
-    leechingCount: active ? Number.parseInt(active[2], 10) : null,
+    seedingCount: active?.seeding ?? null,
+    leechingCount: active?.leeching ?? null,
     seedbonus: tryParseCount(bonus) ?? null,
     // The header and the panel report none of these.
     hitAndRuns: null,

@@ -29,13 +29,13 @@ comes from the header block xbtit renders on every signed-in page:
 
 | Stat                  | Source                                                 |
 | --------------------- | ------------------------------------------------------ |
-| username              | `Welcome back <name> (Logout)` in the header           |
+| username              | `Welcome back <name>` in the header                    |
 | class (`group`)       | `Rank: ...` in the header                              |
 | uploaded / downloaded | `UP: ...` and `DL: ...` in the header                  |
 | ratio, buffer         | derived from the byte totals                           |
-| seeding / leeching    | `Active Torrents :`, two counts after the icons        |
+| seeding / leeching    | `Active Torrents`, two counts after the icons, or None |
 | seedbonus             | `Bonus: ...` in the header                             |
-| join date             | `Joined on: <Month> <day>, <year>` row of the panel    |
+| join date             | `Joined on <Month> <day>, <year>` row of the panel     |
 | remote user id        | the `page=usercp&uid=...` link                         |
 
 Hit-and-runs, warnings, required ratio and freeleech tokens are not on either
@@ -50,9 +50,15 @@ so the totals and the derived ratio match the site.
 
 ### Markup
 
-The header is a run of table cells with unclosed `<td>`s, `<font>` tags and an
-attribute-less `<align>` element, which a DOM parser nests unpredictably. The
-adapter strips the tags and matches the labels in the flattened text.
+The site has served the header in two layouts. Until December 2026 it was a run
+of table cells with unclosed `<td>`s, `<font>` tags and an attribute-less
+`<align>` element, with the rank in a later cell and `(Logout)` after the
+username. Since the redesign it is a set of spans with inline SVG icons, the
+rank sits beside the username, and the panel rows carry no colon. The labels are
+the same in both, so the adapter strips the tags and matches the labels in the
+flattened text, and the tests carry a fixture of each layout. An account with
+nothing active shows `Active Torrents None`, read as zero seeding and zero
+leeching.
 
 ### Cloudflare
 

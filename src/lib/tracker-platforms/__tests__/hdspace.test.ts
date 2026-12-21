@@ -8,8 +8,8 @@ const HOST = "hd-space.org"
 const BASE = `https://${HOST}`
 const PANEL = "/index.php?page=usercp"
 
-// Trimmed from a member's own "User Control Panel" page on hd-space.org, read
-// in September 2026. The username, user id, dates and every figure are
+// The table layout. Trimmed from a member's own "User Control Panel" page on
+// hd-space.org, read in September 2026. The username, user id, dates and every figure are
 // replaced. The replaced totals keep what the live page showed: its Ratio cell
 // equals UP / DL x 1024 for totals labelled GB and MB. The markup is what the
 // site emits: unclosed <td>s, <font> tags, an attribute-less <align>, and icon
@@ -31,6 +31,42 @@ const PANEL_HTML = `<!DOCTYPE html><html><head><title>HD-Space - Sharing The Uni
 <tr><td class="header" align="left">Rank:</td><td class="lista" align="left">HD Spacer</td></tr>
 <tr><td class="header" align="left">Joined on:</td><td class="lista" colspan="2" align="left">March 07, 2021,&nbsp;11:32:07&nbsp;</td></tr>
 <tr><td class="header" align="left">Last access:</td><td class="lista" colspan="2" align="left"><b>Today</b> at&nbsp;08:15:42&nbsp;</td></tr></table>
+</body></html>`
+
+// The same page after the site's December 2026 redesign, trimmed from a
+// member's own page read on 2026-12-20, with the same replacements. The header
+// became spans with inline SVG icons, the rank moved beside the username, the
+// logout link lost its brackets and the panel rows lost their colons.
+const SPAN_PANEL_HTML = `<!DOCTYPE html><html><head><title>HD-Space - Sharing The Universe .::. Index->My Panel</title></head><body>
+<table cellpadding="4" cellspacing="1" width="100%" border="0" align="center" style="border-bottom:0px solid;">
+  <tr>
+<td class="" align="center" style="text-align:center;">Welcome back <a class="hds-me" href="index.php?page=usercp&amp;uid=12345" title="User's CP Home"><span style='color:#F5FFFA'>trackerfan</span></a>
+<span class="hds-rank">Rank: <b>HD Spacer</b></span>
+<a class="hds-logout" href="logout.php">Logout</a></td>
+
+<td align='center' style='text-align:center'>
+            <span class='hds-wl'>Site Freeleech</span> <span class='hds-pill hds-pill-off'>Off</span>
+        </td>
+<td align='center' style='text-align:center'><span class='hds-wl'>Active Torrents</span> <span class='hds-pill hds-pill-up' title='Seeding'><svg width='9' height='9' viewBox='0 0 10 10' aria-hidden='true'><path d='M5 1 9 6H6v3H4V6H1z' fill='currentColor'/></svg>9</span> <span class='hds-pill hds-pill-dn' title='Leeching'><svg width='9' height='9' viewBox='0 0 10 10' aria-hidden='true'><path d='M5 9 1 4h3V1h2v3h3z' fill='currentColor'/></svg>1</span></td>
+<td  align="center" style="text-align:center;"><style type="text/css">a.hds-rss{display:inline-flex}</style><a class="hds-rss" href="index.php?page=modules&amp;module=getrss" title="RSS feed of the new torrents"><svg width="11" height="11" viewBox="0 0 8 8" aria-hidden="true"><circle cx="1.2" cy="6.8" r="1.2" fill="currentColor"/></svg>RSS</a></td>
+</tr>
+</table>
+    <div class="hds-ut">
+<span class="hds-ut-st"><span>UP:<b>48.25 GB</b></span><span>DL:<b>31.50 MB</b></span><span>Ratio:<b>1,568.51</b></span><a href="index.php?page=modules&amp;module=seedbonus">Seed Bonus:<b>4,321.75</b></a></span>
+<span class="hds-ut-links">
+<a href="index.php?page=usercp&amp;uid=12345">My Panel</a>
+<a class="hds-ut-news" href="index.php?page=viewnews" title="Site news">News</a>
+</span></div>
+<div class="dn ucp">
+  <div class="dn-box ud-box">
+    <div class="ud-main">
+      <div class="ud-rows">
+        <div class="ud-line"><span>User</span><div><b>trackerfan</b></div></div>
+
+        <div class="ud-line"><span>Rank</span><div>HD Spacer</div></div>
+        <div class="ud-line"><span>Joined on</span><div>March 07, 2021,&nbsp;11:32:07&nbsp;</div></div>
+        <div class="ud-line"><span>Last access</span><div><b>Today</b> at&nbsp;08:15:42&nbsp;</div></div>
+      </div></div></div></div>
 </body></html>`
 
 const LOGIN_HTML = `<html><body><form action="index.php?page=login" method="post"><input name="uid"><input name="pwd" type="password"></form></body></html>`
@@ -168,6 +204,93 @@ describe("parseHdspacePanel", () => {
   })
 })
 
+describe("parseHdspacePanel, span layout", () => {
+  it("reads the header and the panel's join date", () => {
+    const stats = parseHdspacePanel(SPAN_PANEL_HTML, HOST)
+
+    expect(stats.username).toBe("trackerfan")
+    expect(stats.group).toBe("HD Spacer")
+    expect(stats.uploadedBytes).toBe(UPLOADED)
+    expect(stats.downloadedBytes).toBe(DOWNLOADED)
+    expect(stats.ratio).toBeCloseTo(1568.51, 2)
+    expect(stats.bufferBytes).toBe(UPLOADED - DOWNLOADED)
+    expect(stats.seedingCount).toBe(9)
+    expect(stats.leechingCount).toBe(1)
+    expect(stats.seedbonus).toBe(4321.75)
+    expect(stats.remoteUserId).toBe(12345)
+    expect(stats.joinedDate).toBe("2021-03-07")
+  })
+
+  it("reads the same figures the table layout gives for the same account", () => {
+    const { joinedDate: _a, ...span } = parseHdspacePanel(SPAN_PANEL_HTML, HOST)
+    const { joinedDate: _b, ...table } = parseHdspacePanel(PANEL_HTML, HOST)
+
+    expect(span).toEqual(table)
+  })
+
+  it("leaves the figures the site does not report as null", () => {
+    const stats = parseHdspacePanel(SPAN_PANEL_HTML, HOST)
+
+    expect(stats.hitAndRuns).toBeNull()
+    expect(stats.requiredRatio).toBeNull()
+    expect(stats.warned).toBeNull()
+    expect(stats.freeleechTokens).toBeNull()
+  })
+
+  it("reads a class of more than one word up to the logout link", () => {
+    const html = SPAN_PANEL_HTML.replace("Rank: <b>HD Spacer</b>", "Rank: <b>V.I.P.</b>")
+
+    expect(parseHdspacePanel(html, HOST).group).toBe("V.I.P.")
+  })
+
+  it("reads an account with nothing active as zero seeding and zero leeching", () => {
+    const html = SPAN_PANEL_HTML.replace(
+      /<span class='hds-pill hds-pill-up'.*?<\/span> <span class='hds-pill hds-pill-dn'.*?<\/span>/,
+      "<span class='hds-pill hds-pill-off'>None</span>"
+    )
+    const stats = parseHdspacePanel(html, HOST)
+
+    expect(stats.seedingCount).toBe(0)
+    expect(stats.leechingCount).toBe(0)
+  })
+
+  it("reports unknown counts when the Active Torrents cell holds something else", () => {
+    const html = SPAN_PANEL_HTML.replace(
+      /<span class='hds-pill hds-pill-up'.*?<\/span> <span class='hds-pill hds-pill-dn'.*?<\/span>/,
+      "<span class='hds-pill'>n/a</span>"
+    )
+    const stats = parseHdspacePanel(html, HOST)
+
+    expect(stats.seedingCount).toBeNull()
+    expect(stats.leechingCount).toBeNull()
+  })
+
+  it("reads a new account, whose ratio and bonus are dashes", () => {
+    const html = SPAN_PANEL_HTML.replace("DL:<b>31.50 MB</b>", "DL:<b>0.00 KB</b>")
+      .replace("Ratio:<b>1,568.51</b>", "Ratio:<b>---</b>")
+      .replace("Seed Bonus:<b>4,321.75</b>", "Seed Bonus:<b>---</b>")
+    const stats = parseHdspacePanel(html, HOST)
+
+    expect(stats.downloadedBytes).toBe(0n)
+    expect(stats.ratio).toBe(Number.POSITIVE_INFINITY)
+    expect(stats.seedbonus).toBeNull()
+  })
+
+  it("fails, naming the host, when the header carries no username", () => {
+    const html = SPAN_PANEL_HTML.replace("Welcome back", "Hello")
+
+    expect(() => parseHdspacePanel(html, HOST)).toThrow(
+      `Unexpected response from ${HOST}: Could not find the username`
+    )
+  })
+
+  it("treats a page with no logout link as an expired session", () => {
+    const html = SPAN_PANEL_HTML.replace('href="logout.php"', 'href="index.php?page=login"')
+
+    expect(() => parseHdspacePanel(html, HOST)).toThrow(SessionExpiredError)
+  })
+})
+
 describe("parseHdspaceCredentials", () => {
   it("accepts a cookies and userAgent blob and strips a pasted Cookie: prefix", () => {
     const creds = parseHdspaceCredentials(
@@ -219,6 +342,15 @@ describe("HdspaceAdapter.fetchStats", () => {
     const headers = (init as RequestInit).headers as Record<string, string>
     expect(headers.Cookie).toBe(COOKIES)
     expect(headers["User-Agent"]).toBe(USER_AGENT)
+  })
+
+  it("reads the span layout through the same request", async () => {
+    vi.spyOn(global, "fetch").mockResolvedValueOnce(htmlResponse(SPAN_PANEL_HTML))
+
+    const stats = await adapter.fetchStats(BASE, CREDS, PANEL)
+
+    expect(stats.group).toBe("HD Spacer")
+    expect(stats.seedingCount).toBe(9)
   })
 
   it("owns the panel path, whatever apiPath the row stores", async () => {
