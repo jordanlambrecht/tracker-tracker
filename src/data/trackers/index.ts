@@ -6,6 +6,7 @@ export * from "./720pier"
 export * from "./abtorrents"
 export * from "./aither"
 export * from "./alpharatio"
+export * from "./amigosshareclub"
 export * from "./animebytes"
 export * from "./animez"
 export * from "./anthelion"
@@ -69,6 +70,7 @@ import { pier720 } from "./720pier"
 import { abtorrents } from "./abtorrents"
 import { aither } from "./aither"
 import { alpharatio } from "./alpharatio"
+import { amigosshareclub } from "./amigosshareclub"
 import { animebytes } from "./animebytes"
 import { animez } from "./animez"
 import { anthelion } from "./anthelion"
@@ -134,6 +136,7 @@ export const ALL_TRACKERS: TrackerRegistryEntry[] = [
   aither,
   asiancinema,
   alpharatio,
+  amigosshareclub,
   animebytes,
   animez,
   anthelion,
