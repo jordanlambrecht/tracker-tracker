@@ -43,6 +43,7 @@ export const amigosshareclub: TrackerRegistryEntry = {
   // ── External Links ──────────────────────────────────────────────────
   trackerHubSlug: "",
   statusPageUrl: "",
+  announceHosts: ["amigos-share.club"],
 
   // ── Community ───────────────────────────────────────────────────────
   userClasses: [
