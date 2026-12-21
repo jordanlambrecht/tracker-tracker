@@ -82,6 +82,7 @@ export type CredentialForm =
       kind: CookieKind
       example: string
       extraCookieNames?: readonly string[]
+      requiredCookieNames?: readonly string[]
     })
 
 export interface CredentialValues {
@@ -231,6 +232,37 @@ export const CREDENTIAL_FORMS = {
         label: "Browser Cookies",
         tooltip:
           "Open DevTools (F12) → Network → any request to IPTorrents → copy the full Cookie header value.",
+        docs: true,
+        placeholder: "cf_clearance=...; uid=123456; pass=abc123...",
+        rows: 3,
+      },
+    },
+  },
+
+  hdspace: {
+    kind: "cookies",
+    example: "cf_clearance=abc123; uid=123; pass=abc123",
+    extraCookieNames: ["uid", "pass", "PHPSESSID"],
+    // Cloudflare challenges every request to the site that arrives without it.
+    requiredCookieNames: ["cf_clearance"],
+    // The join date is read when the panel shows it, which is not on every
+    // account's page, so the manual field stays.
+    hidesJoinDate: false,
+    dialog: {
+      secret: {
+        label: "Browser Cookies",
+        tooltip:
+          "HD-Space has no API and sits behind a Cloudflare challenge, so stats are read from your logged-in browser session. Open DevTools (F12) → Network → any request to the site → copy the full Cookie header value, cf_clearance included.",
+        docs: true,
+        placeholder: "cf_clearance=...; uid=123456; pass=abc123def456...",
+        rows: 3,
+      },
+    },
+    sheet: {
+      secret: {
+        label: "Browser Cookies",
+        tooltip:
+          "Open DevTools (F12) → Network → any request to HD-Space → copy the full Cookie header value, cf_clearance included.",
         docs: true,
         placeholder: "cf_clearance=...; uid=123456; pass=abc123...",
         rows: 3,
