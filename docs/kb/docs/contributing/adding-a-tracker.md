@@ -269,6 +269,7 @@ Which adapter handles API requests. This tells the scheduler how to fetch stats.
 | `"torrentleech"` | TorrentLeech, username/password login + profile scraping    |
 | `"hawke"`        | HawkeUno, API key against `/api/profile`                    |
 | `"retrotoon"`    | RetroToon World, cookie auth + profile scraping             |
+| `"sportscult"`   | SportsCult, cookie auth + user panel scraping               |
 | `"tr4ker"`       | TR4KER, API key against `/api/me`                           |
 | `"c411"`         | C411, Bearer API key against `/api/user/profile`            |
 | `"animebytes"`   | AnimeBytes, key and username against `/api/stats/personal`  |
