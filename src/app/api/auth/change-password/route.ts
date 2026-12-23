@@ -419,7 +419,10 @@ export async function POST(request: Request) {
 
       await tx
         .update(appSettings)
-        .set({ passwordHash: newHash, ...settingsUpdates })
+        // The wrapped scheduler key belongs to the old password. Clearing it in the same
+        // statement as the new hash means no reader can see the new settings next to the
+        // old key (clearSchedulerKey below stays as a second net).
+        .set({ passwordHash: newHash, encryptedSchedulerKey: null, ...settingsUpdates })
         .where(eq(appSettings.id, settings.id))
     })
   } catch (err) {
