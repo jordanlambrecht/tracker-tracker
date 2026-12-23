@@ -130,6 +130,12 @@ Click the **+** button next to "Trackers" in the sidebar, or go to `/trackers/ne
     | ---------- | ------------ |
     | IPTorrents | IPT          |
 
+=== "SportsCult"
+
+    | Name       | Abbreviation |
+    | ---------- | ------------ |
+    | SportsCult | SCult        |
+
 === "MyAnonaMouse"
 
     | Name         | Abbreviation |
@@ -276,6 +282,17 @@ Location varies by platform:
 
     !!! danger "Do not select and copy the Cookie value directly"
         Firefox (and some Chromium browsers) truncate long header values in the display, replacing the end with `…`. Copying the selection gets the truncated version with the ellipsis embedded, which fails with a "Tracker test failed" error. Always use **right-click → Copy Value**.
+
+=== "SportsCult"
+
+    SportsCult has no API, so Tracker Tracker reads your user control panel with your browser session.
+
+    1. Open SportsCult in your browser and log in
+    2. Open DevTools (F12 or Cmd+Option+I) and go to the **Network** tab
+    3. Refresh the page and click the first request
+    4. Find the `Cookie` header in **Request Headers**, right-click it and select **Copy Value**
+
+    Paste it into the Add Tracker dialog from the same browser, because its User-Agent is saved with the cookie. The page has no seeding count.
 
 === "TR4KER"
 

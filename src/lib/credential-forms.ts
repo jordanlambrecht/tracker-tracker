@@ -265,6 +265,33 @@ export const CREDENTIAL_FORMS = {
     },
   },
 
+  sportscult: {
+    kind: "cookies",
+    example: "uid=123; pass=abc123",
+    extraCookieNames: ["uid", "pass"],
+    hidesJoinDate: true,
+    dialog: {
+      secret: {
+        label: "Browser Cookies",
+        tooltip:
+          "SportsCult has no API, so stats are read from your logged-in session. Open DevTools (F12) → Network → any request to the site → copy the full Cookie header value.",
+        docs: true,
+        placeholder: "uid=123456; pass=abc123def456...",
+        rows: 3,
+      },
+    },
+    sheet: {
+      secret: {
+        label: "Browser Cookies",
+        tooltip:
+          "Open DevTools (F12) → Network → any request to SportsCult → copy the full Cookie header value.",
+        docs: true,
+        placeholder: "uid=123456; pass=abc123def456...",
+        rows: 3,
+      },
+    },
+  },
+
   retrotoon: {
     kind: "cookies",
     example: "PHPSESSID=abc123def456",
