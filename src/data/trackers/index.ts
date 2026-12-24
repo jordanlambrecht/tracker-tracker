@@ -52,6 +52,7 @@ export * from "./reelflix"
 export * from "./retromoviesclub"
 export * from "./retrotoon"
 export * from "./rockethd"
+export * from "./sapibr"
 export * from "./secretcinema"
 export * from "./seedcore"
 export * from "./seedpool"
@@ -115,6 +116,7 @@ import { reelflix } from "./reelflix"
 import { retromoviesclub } from "./retromoviesclub"
 import { retrotoon } from "./retrotoon"
 import { rockethd } from "./rockethd"
+import { sapibr } from "./sapibr"
 import { secretcinema } from "./secretcinema"
 import { seedcore } from "./seedcore"
 import { seedpool } from "./seedpool"
@@ -179,6 +181,7 @@ export const ALL_TRACKERS: TrackerRegistryEntry[] = [
   retromoviesclub,
   retrotoon,
   rockethd,
+  sapibr,
   secretcinema,
   seedcore,
   seedpool,
