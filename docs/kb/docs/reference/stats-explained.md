@@ -51,7 +51,7 @@ Calculation varies:
 
 - UNIT3D: server-side calculation. Most accurate.
 - HAWKE-UNO: reported by the tracker, and it can be negative.
-- Gazelle, GGn, AnimeBytes, C411, DigitalCore, FileList, IPTorrents, Luminance, Nebulance, RetroToon World, TorrentLeech, and TR4KER: upload minus download (net surplus). Doesn't account for your required ratio.
+- Gazelle, GGn, AnimeBytes, C411, DigitalCore, FileList, IPTorrents, Luminance, Nebulance, RetroToon World, TorrentLeech, TR4KER, and vultu: upload minus download (net surplus). Doesn't account for your required ratio.
 
 A negative buffer means you're already in deficit.
 
@@ -63,7 +63,7 @@ A negative buffer means you're already in deficit.
 
 How many torrents you're currently uploading. Seeding builds upload credit. Some trackers require minimum seeding, i.e. seed each download for a set period.
 
-**Availability:** On UNIT3D. On some Gazelle forks. On GGn, it depends on your paranoia setting; high paranoia hides it from the API. Also on AnimeBytes, DigitalCore, FileList, HAWKE-UNO, IPTorrents, Luminance, Nebulance, RetroToon World, and TorrentLeech. Not on C411 or TR4KER.
+**Availability:** On UNIT3D. On some Gazelle forks. On GGn, it depends on your paranoia setting; high paranoia hides it from the API. Also on AnimeBytes, DigitalCore, FileList, HAWKE-UNO, IPTorrents, Luminance, Nebulance, RetroToon World, TorrentLeech, and vultu. Not on C411 or TR4KER.
 
 ### Leeching Count
 
@@ -87,6 +87,7 @@ A site currency earned by seeding. Earn rate depends on seed time, torrent size,
 - FileList: called "FLCoins".
 - Luminance: called "credits".
 - TorrentLeech: called "TL Points".
+- vultu: called "gold".
 
 ---
 
@@ -102,6 +103,7 @@ Too many H&Rs lead to warnings or download loss.
 - Gazelle: not available.
 - GGn: available, but may be `null` if the tracker doesn't expose it.
 - AnimeBytes, DigitalCore, HAWKE-UNO, and TorrentLeech: available.
+- vultu: available, but unknown while the site has its H&R rule switched off.
 - RetroToon World: partial (0 when none are pending; a count isn't read).
 - Nebulance: available. Anthelion does not send it.
 - C411, FileList, IPTorrents, Luminance, and TR4KER: not available.
@@ -120,6 +122,7 @@ Whether you're under a staff warning. Warnings come from H&Rs, ratio drops, or c
 - Gazelle: available on sites that support the extended user profile call. Otherwise defaults to no warning.
 - GGn: available from your profile.
 - DigitalCore: available.
+- vultu: available. Any active warning counts.
 - HAWKE-UNO: reports a warning count, not a yes or no flag, so the flag stays unknown.
 - AnimeBytes, C411, FileList, IPTorrents, Luminance, Nebulance, RetroToon World, TorrentLeech, and TR4KER: not available.
 

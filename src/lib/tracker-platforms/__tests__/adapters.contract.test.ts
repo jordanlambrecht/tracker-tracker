@@ -32,6 +32,7 @@ const CREDENTIALS: Record<string, string> = {
   animebytes: JSON.stringify({ token: CANARY, username: "someone" }),
   tr4ker: CANARY,
   c411: CANARY,
+  vultu: CANARY,
   mam: CANARY,
   avistaz: cookieBlob({ username: "someone" }),
   filelist: cookieBlob(),

@@ -62,6 +62,7 @@ export * from "./tr4ker"
 export * from "./tvvault"
 export * from "./uhdbits"
 export * from "./uploadcx"
+export * from "./vultu"
 export * from "./yuscene"
 export * from "./zenith"
 
@@ -125,6 +126,7 @@ import { tr4ker } from "./tr4ker"
 import { tvvault } from "./tvvault"
 import { uhdbits } from "./uhdbits"
 import { uploadcx } from "./uploadcx"
+import { vultu } from "./vultu"
 import { yuscene } from "./yuscene"
 import { zenith } from "./zenith"
 
@@ -189,6 +191,7 @@ export const ALL_TRACKERS: TrackerRegistryEntry[] = [
   tvvault,
   uhdbits,
   uploadcx,
+  vultu,
   yuscene,
   zenith,
 ]
