@@ -106,6 +106,12 @@ Click the **+** button next to "Trackers" in the sidebar, or go to `/trackers/ne
     | ---- | ------------ |
     | C411 | C411         |
 
+=== "vultu"
+
+    | Name  | Abbreviation |
+    | ----- | ------------ |
+    | vultu |              |
+
 === "AnimeBytes"
 
     | Name       | Abbreviation |
@@ -290,6 +296,13 @@ Location varies by platform:
 
     !!! warning "A key without the Profile scope reads as an authentication failure"
         C411 refuses such a key with a 403, which shows as "Authentication failed". Create a new key with the scope ticked and replace the old one.
+
+=== "vultu"
+
+    On vultu, open **Configurações → API**, generate a **stats key** (chave de estatísticas) and paste it into the Add Tracker dialog. The key only reads your stats.
+
+    !!! warning "The API token will not work here"
+        The same page issues an API token, which can upload in your name. vultu refuses it on the stats endpoint, and that shows as "Authentication failed".
 
 === "AnimeBytes"
 

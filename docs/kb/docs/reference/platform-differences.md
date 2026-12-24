@@ -5,7 +5,7 @@ description: Stat availability and behavior differences across UNIT3D, Gazelle, 
 
 # Platform Differences
 
-Tracker Tracker works with UNIT3D, Gazelle, GGn, Nebulance and Anthelion, MAM (MyAnonaMouse), AvistaZ, BTN (BroadcasTheNet), AnimeBytes, C411, DigitalCore, FileList, HAWKE-UNO, IPTorrents, Luminance, RetroToon World, TorrentLeech, and TR4KER. Each has different stats and authentication methods.
+Tracker Tracker works with UNIT3D, Gazelle, GGn, Nebulance and Anthelion, MAM (MyAnonaMouse), AvistaZ, BTN (BroadcasTheNet), AnimeBytes, C411, DigitalCore, FileList, HAWKE-UNO, IPTorrents, Luminance, RetroToon World, TorrentLeech, TR4KER, and vultu. Each has different stats and authentication methods.
 
 ---
 
@@ -26,6 +26,7 @@ Paste your token when you add a tracker. Tracker Tracker handles authentication.
 | **HAWKE-UNO**             | Sent as an `Authorization: Bearer` header to `/api/profile`. |
 | **Nebulance / Anthelion** | Sent as a query parameter on `api.php`. Nebulance names it `api_key` and Anthelion names it `apikey`. |
 | **TR4KER**                | Sent as an `X-Api-Key` header. |
+| **vultu**                 | Sent as an `Authorization: Bearer` header. It is the stats key, which only reads your stats. The API token is refused. |
 | **DigitalCore**           | Browser cookies (`uid` and `pass`), and optionally the browser's User-Agent. Reads JSON from `/api/v1/status`. |
 | **FileList**              | Browser cookies (for example `uid` and `pass`) plus the exact User-Agent the session was issued to. FileList's passkey only covers its search API, so it gives no stats. Uses HTML scraping. |
 | **IPTorrents**            | Browser cookies (for example `uid` and `pass`) plus the User-Agent they were issued to. Uses HTML scraping. |
@@ -74,21 +75,21 @@ Notes in cells mean the stat exists but with limitations.
 
 Same rows as above. "Yes" means Tracker Tracker reads it. "No" means the adapter does not return it.
 
-| Stat                      | AnimeBytes | C411 | HAWKE-UNO | Nebulance / Anthelion | TR4KER |
-| ------------------------- | ---------- | ---- | --------- | --------------------- | ------ |
-| Upload / Download / Ratio | Yes (ratio calculated) | Yes (ratio calculated) | Yes (HAWKE's ratio, calculated if nothing is downloaded) | Yes (ratio calculated) | Yes (bonus added, ratio calculated) |
-| Buffer                    | Approximate (calculated locally) | Approximate (calculated locally) | Yes (tracker-reported, can be negative) | Approximate (calculated locally) | Approximate (calculated locally) |
-| Seeding count             | Yes | No | Yes | Yes | No |
-| Leeching count            | Yes | No | Yes | No | No |
-| Seedbonus / Bonus Points  | Yes | Yes | Yes (called "hunos") | Yes (called "orbs", Anthelion only) | Yes |
-| Required Ratio            | No | No | No | No | No |
-| Hit & Runs                | Yes (active) | No | Yes | Nebulance only | No |
-| Freeleech Tokens          | No | No | No | No | No |
-| Warned status             | No | No | No (a warning count is stored) | No | No |
-| Class / Rank              | Yes | Yes (grade, such as "Gold 411") | Yes | Yes (class and subclass) | Yes |
-| Join date                 | No | Yes | Yes | Yes | Yes |
-| Last access date          | No | No | No | Yes | Yes |
-| Avatar                    | No | Yes | No | No | Yes |
+| Stat                      | AnimeBytes | C411 | HAWKE-UNO | Nebulance / Anthelion | TR4KER | vultu |
+| ------------------------- | ---------- | ---- | --------- | --------------------- | ------ | ----- |
+| Upload / Download / Ratio | Yes (ratio calculated) | Yes (ratio calculated) | Yes (HAWKE's ratio, calculated if nothing is downloaded) | Yes (ratio calculated) | Yes (bonus added, ratio calculated) | Yes (ratio calculated) |
+| Buffer                    | Approximate (calculated locally) | Approximate (calculated locally) | Yes (tracker-reported, can be negative) | Approximate (calculated locally) | Approximate (calculated locally) | Approximate (calculated locally) |
+| Seeding count             | Yes | No | Yes | Yes | No | Yes |
+| Leeching count            | Yes | No | Yes | No | No | Yes |
+| Seedbonus / Bonus Points  | Yes | Yes | Yes (called "hunos") | Yes (called "orbs", Anthelion only) | Yes | Yes (called "gold") |
+| Required Ratio            | No | No | No | No | No | No |
+| Hit & Runs                | Yes (active) | No | Yes | Nebulance only | No | Yes (unknown while the site has the rule off) |
+| Freeleech Tokens          | No | No | No | No | No | No |
+| Warned status             | No | No | No (a warning count is stored) | No | No | Yes |
+| Class / Rank              | Yes | Yes (grade, such as "Gold 411") | Yes | Yes (class and subclass) | Yes | Yes |
+| Join date                 | No | Yes | Yes | Yes | Yes | Yes |
+| Last access date          | No | No | No | Yes | Yes | No |
+| Avatar                    | No | Yes | No | No | Yes | No |
 
 ### Stat availability: cookie and login platforms
 
@@ -205,6 +206,10 @@ One call to `api.php`. Extras include snatched, grabbed, forum post, and invite 
 ### TR4KER
 
 One call to `/api/me`. Your bonus upload and bonus download are added to your upload and download, because TR4KER counts them toward ratio. Class names show as the site writes them, in French.
+
+### vultu
+
+One call to `/api/v1/me`. Upload includes credit bought in the store, the same way vultu counts it for your ratio. Any active warning shows as warned.
 
 ### DigitalCore
 

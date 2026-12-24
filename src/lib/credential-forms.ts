@@ -140,6 +140,7 @@ export const CREDENTIAL_FORMS = {
   hawke: tokenForm(UNIT3D_TOKEN),
   tr4ker: tokenForm("Your TR4KER API key"),
   c411: tokenForm("Your C411 API key, with the Profile (reading) scope", true),
+  vultu: tokenForm("Your vultu stats key, not the API token", true),
   animebytes: {
     kind: "token-username",
     hidesJoinDate: false,
