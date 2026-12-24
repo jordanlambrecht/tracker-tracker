@@ -305,7 +305,14 @@ function Sidebar({ collapsed, onToggle, isMobile = false }: SidebarProps) {
               <button
                 type="button"
                 onClick={async () => {
-                  await fetch("/api/auth/logout", { method: "POST" })
+                  const res = await fetch("/api/auth/logout", { method: "POST" })
+                  const data = (await res.json().catch(() => null)) as { redirect?: string } | null
+                  // Set when sign-in is delegated to a reverse proxy: a full navigation,
+                  // because the target may be the proxy's sign-out, outside this app.
+                  if (data?.redirect) {
+                    window.location.assign(data.redirect)
+                    return
+                  }
                   router.push("/login")
                 }}
                 className="text-tertiary hover:text-secondary text-sm font-mono flex items-center gap-3 transition-colors duration-150 cursor-pointer flex-1 px-1 py-1"

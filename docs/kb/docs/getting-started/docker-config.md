@@ -36,6 +36,43 @@ Environment variables, volumes, ports, reverse proxies, and updates.
 | `DISABLE_LOGIN_LOCKOUT` | _(unset)_     | Set `true` to stop failed-attempt lockouts being enforced, for when you have locked yourself out, because the in-app toggle sits behind the login you cannot reach. Also suppresses enforcement on the backup-restore password check. Failed attempts are still counted, and a successful login clears them. Unset it once you are back in. See [HTTP 429](../troubleshooting.md#http-429-too-many-failed-login-attempts). |
 | `DISABLE_OUTBOUND_REQUESTS` | _(unset)_ | Set `true` to stop the instance and your browser contacting anything outside it: no tracker polls or logins, no download-client heartbeats, no Prowlarr sync, no Discord or webhook notifications, no avatar or image-host fetches, no TrackerHub status and no update check. Poll Now, the test buttons, image upload and the live torrent lists answer HTTP 503 instead, and cached avatars are still served. Scheduled backups still run, since they only write to disk. Meant for a release rehearsal or for debugging, so a local copy restored from your production backup never reuses your real tracker keys and cookies from a second IP. Restore and login still work, and the switch holds through both. It fails closed: only `false`, `0`, `no` or an empty value leave requests on, so a typo turns them off and logs an error at boot. Unset it and restart to resume polling. |
 
+### Reverse-proxy sign-in
+
+If you already sign in to your apps through an authenticating reverse proxy (Authentik, Authelia, oauth2-proxy and similar), Tracker Tracker can accept that sign-in and skip its own login form. It is off unless you set the first two variables.
+
+| Variable                 | Default                | Description                                                                                                                                                  |
+| ------------------------ | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `PROXY_AUTH_SECRET`      | _(unset)_              | Turns the feature on. Minimum 32 characters, generate with `openssl rand -base64 48`. Your proxy must send it on every request as `X-Proxy-Auth-Secret`.       |
+| `PROXY_AUTH_USERS`       | _(unset)_              | Comma-separated usernames the proxy is allowed to sign in. Required. Matched exactly, capitals included.                                                            |
+| `PROXY_AUTH_USER_HEADER` | `X-authentik-username` | Header in which your proxy reports the signed-in user (Authelia and oauth2-proxy use `Remote-User` / `X-Forwarded-User`).                                    |
+| `PROXY_AUTH_LOGOUT_URL`  | _(unset)_              | Where **Log Out** sends the browser so the proxy session ends too (Authentik: `/outpost.goauthentik.io/sign_out`). Unset, Log Out returns to the login form. |
+
+How it works, and what to know before turning it on:
+
+- **The secret is the trust anchor, and the proxy must own both headers.** A request is believed only when it carries the secret AND an allowed username. Configure the proxy to set the secret header and the username header itself on every request it forwards, each replacing any copy a client sends: a proxy that adds the secret but passes a client-supplied username through lets any visitor it admits name an allowed user. Do not publish the app's port past the proxy: anyone who can reach the app directly still cannot sign in without the secret, but there is no reason to let them try.
+- **The allow list is checked at sign-in only, and the login lockout does not apply to this path.** Removing a user at the proxy does not end a session that user already holds; it ends at Log Out or when the session times out. A proxy sign-in is not a password attempt, so it neither counts toward the lockout nor is stopped by one.
+- **Your master password is still needed once.** Stored secrets are encrypted with a key derived from the master password. A proxy sign-in cannot derive that key, so it unwraps the copy the app already keeps for its scheduler (wrapped with `SESSION_SECRET`, the same copy a restart uses). After a first boot, a password change, a lockdown, a restore or a rotated `SESSION_SECRET` there is no copy, and the login form asks for the password one time.
+- **Two-factor codes are not asked for on a proxy sign-in.** Your identity provider is the second factor on that path. The password form still enforces TOTP.
+- **What changes for security:** whoever can pass your proxy as an allowed user opens the app without the master password. The encryption at rest is unchanged, since the wrapped key and `SESSION_SECRET` were already enough for the scheduler to run unattended.
+
+Traefik with Authentik forward auth, as an example:
+
+```yaml
+http:
+  middlewares:
+    tt-proxy-secret:
+      headers:
+        customRequestHeaders:
+          X-Proxy-Auth-Secret: "the value of PROXY_AUTH_SECRET"
+  routers:
+    tracker-tracker:
+      rule: Host(`trackers.example.com`)
+      middlewares: [authentik, tt-proxy-secret]
+      service: tracker-tracker
+```
+
+Keep `/api/health` reachable for your monitors by whatever route they use today; it needs no sign-in.
+
 !!! info "Settings vs environment variables"
     Day-to-day options (polling interval, privacy mode, proxy config, backup schedule, lockout policy) live in the app under **Settings**. Environment variables control infrastructure: database, ports, logging.
 

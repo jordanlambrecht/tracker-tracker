@@ -29,6 +29,12 @@ services:
       TZ: ${TZ}
       # LOG_LEVEL: ${LOG_LEVEL} # optional, defaults to 'info'
       # LOG_FILE: /data/logs/tracker-tracker.log # optional
+      # Optional: sign in through an authenticating reverse proxy (see the Docker configuration docs).
+      # Compose only passes what is listed here, so uncomment these along with the lines in .env.
+      # PROXY_AUTH_SECRET: ${PROXY_AUTH_SECRET}
+      # PROXY_AUTH_USERS: ${PROXY_AUTH_USERS}
+      # PROXY_AUTH_USER_HEADER: ${PROXY_AUTH_USER_HEADER}
+      # PROXY_AUTH_LOGOUT_URL: ${PROXY_AUTH_LOGOUT_URL}
       BASE_URL: ${BASE_URL:-} # optional, i.e https://trackertracker.example.com
       # SECURE_COOKIES: ${SECURE_COOKIES:-} # set to 'true' if serving over HTTPS
       # DISABLE_LOGIN_LOCKOUT: "true" # recovery switch that stops failed-login lockouts from being
