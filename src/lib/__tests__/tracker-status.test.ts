@@ -128,6 +128,28 @@ describe("getTrackerHealth — thin ratio vs. zero seeds", () => {
   })
 })
 
+describe("getTrackerHealth — new account with no traffic", () => {
+  // What the serializer sends for 0 up, 0 down.
+  const fresh = { ratio: null, uploadedBytes: "0", downloadedBytes: "0", requiredRatio: 0.9 }
+
+  it("is healthy, not offline", () => {
+    expect(healthOf({ ...fresh, seedingCount: null })).toBe("healthy")
+    expect(healthOf({ ...fresh, seedingCount: 0 })).toBe("no-seeds")
+    expect(healthOf({ ...fresh, warned: true })).toBe("critical")
+  })
+
+  it("doesn't claim a ratio in the description", () => {
+    const tracker = makeTracker({ latestStats: makeStats(fresh) })
+    expect(getHealthDescription("healthy", tracker)).toBe(
+      "Nothing downloaded yet, so there is no ratio"
+    )
+  })
+
+  it("is still offline when the ratio is missing despite downloads", () => {
+    expect(healthOf({ ratio: null })).toBe("offline")
+  })
+})
+
 describe("getTrackerHealth — precedence above 'no-seeds'", () => {
   it("keeps 'critical' when the ratio is below 1.0 and there are zero seeds", () => {
     // Ratio < 1.0 carries account-action risk that "No Seeds" would hide.
