@@ -21,6 +21,7 @@ Click the **+** button next to "Trackers" in the sidebar, or go to `/trackers/ne
     | ------------------ | ------------ |
     | Aither             | ATH          |
     | Blutopia           | BLU          |
+    | CapybaraBR         | CBR          |
     | Concertos          | CON          |
     | DarkPeers          | DP           |
     | DreadVault         | DV           |
