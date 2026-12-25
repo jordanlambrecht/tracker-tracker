@@ -16,6 +16,7 @@ export * from "./bibliotik"
 export * from "./blutopia"
 export * from "./broadcasthenet"
 export * from "./c411"
+export * from "./capybarabr"
 export * from "./cathoderaytube"
 export * from "./cinemageddon"
 export * from "./cinemaz"
@@ -79,6 +80,7 @@ import { bibliotik } from "./bibliotik"
 import { blutopia } from "./blutopia"
 import { broadcasthenet } from "./broadcasthenet"
 import { c411 } from "./c411"
+import { capybarabr } from "./capybarabr"
 import { cathoderaytube } from "./cathoderaytube"
 import { cinemageddon } from "./cinemageddon"
 import { cinemaz } from "./cinemaz"
@@ -143,6 +145,7 @@ export const ALL_TRACKERS: TrackerRegistryEntry[] = [
   blutopia,
   broadcasthenet,
   c411,
+  capybarabr,
   cathoderaytube,
   cinemageddon,
   cinemaz,
