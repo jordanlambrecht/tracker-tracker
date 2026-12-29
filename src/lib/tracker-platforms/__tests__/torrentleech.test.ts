@@ -96,6 +96,22 @@ function setCookieResponse(cookies: string[], overrides: Partial<Response> = {})
 }
 
 describe("parseTlProfile", () => {
+  it("reads the join date from the Registration date row", () => {
+    const page = `${FULL_PROFILE_PAGE}<table><tr><td>Registration date</td><td>Thursday 14th June 2018</td></tr></table>`
+    expect(parseTlProfile(page, "testuser", TL_HOSTNAME).joinedDate).toBe("2018-06-14")
+  })
+
+  it("pads a single-digit day and survives a no-break space in the label", () => {
+    const page = `${FULL_PROFILE_PAGE}<table><tr><td>Registration\u00a0date</td><td>Friday 1st February 2019</td></tr></table>`
+    expect(parseTlProfile(page, "testuser", TL_HOSTNAME).joinedDate).toBe("2019-02-01")
+  })
+
+  it("leaves the join date unset without a readable Registration date row", () => {
+    expect(parseTlProfile(FULL_PROFILE_PAGE, "testuser", TL_HOSTNAME).joinedDate).toBeUndefined()
+    const garbled = `${FULL_PROFILE_PAGE}<table><tr><td>Registration date</td><td>14 Juny 2018</td></tr></table>`
+    expect(parseTlProfile(garbled, "testuser", TL_HOSTNAME).joinedDate).toBeUndefined()
+  })
+
   it("extracts uploaded/downloaded/ratio from the profile page", () => {
     const stats = parseTlProfile(FULL_PROFILE_PAGE, "testuser", TL_HOSTNAME)
     expect(stats.username).toBe("testuser")

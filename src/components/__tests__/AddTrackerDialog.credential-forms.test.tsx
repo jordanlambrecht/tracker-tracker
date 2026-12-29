@@ -78,6 +78,7 @@ describe("AddTrackerDialog join date visibility", () => {
     ["avistaz", "AvistaZ"],
     ["digitalcore", "DigitalCore.Club"],
     ["filelist", "FileList"],
+    ["torrentleech", "TorrentLeech"],
     ["retrotoon", "RetroToon World"],
     ["ggn", "GazelleGames"],
     ["iptorrents", "IPTorrents"],

@@ -73,6 +73,7 @@ describe("credentialFormFor", () => {
         "digitalcore",
         "filelist",
         "ggn",
+        "torrentleech",
         "iptorrents",
         "luminance",
         "retrotoon",
