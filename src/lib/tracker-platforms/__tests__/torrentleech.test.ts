@@ -176,6 +176,24 @@ describe("parseTlProfile", () => {
   // The hit and run assertion above already reads a missing top bar as unknown.
   // Seeding and leeching came back as a measured zero from the same absent
   // widget, which is what puts a tracker on the "no seeds" badge.
+  it("reads TL Points in every locale format TorrentLeech renders", () => {
+    const cases: [string, number][] = [
+      ["2,750.50", 2750.5],
+      ["10,500", 10500],
+      ["12,50", 12.5],
+      ["1.234,56", 1234.56],
+      ["2 750,50", 2750.5],
+      ["2\u00a0750,50", 2750.5],
+      ["2\u202f750,50", 2750.5],
+    ]
+    for (const [shown, value] of cases) {
+      const page = FULL_PROFILE_PAGE.replace("2,750.50", shown)
+      expect(parseTlProfile(page, "testuser", TL_HOSTNAME).seedbonus).toBeCloseTo(value)
+      const noSpan = page.replace("total-TL-points", "tl-points-renamed")
+      expect(parseTlProfile(noSpan, "testuser", TL_HOSTNAME).seedbonus).toBeCloseTo(value)
+    }
+  })
+
   it("reports counts as unknown when the top bar is missing entirely", () => {
     const noTopBar = `<!doctype html><html><body>${PROFILE_HTML}</body></html>`
     const stats = parseTlProfile(noTopBar, "testuser", TL_HOSTNAME)
