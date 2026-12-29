@@ -293,6 +293,33 @@ describe("parseIptProfile pages it cannot read", () => {
   })
 })
 
+describe("parseIptProfile on the redesigned pages", () => {
+  // Shapes from the live pages on 2026-12-29, values invented.
+  const page = `<!doctype html><html><body><div class="stats">
+    <a class="uname" href="/u/12345">testuser</a>
+    <span class="tTipWrap"><div class="tTip ttop">Uploaded</div><b>14.5 GB</b></span>
+    <span class="tTipWrap"><div class="tTip ttop">Downloaded</div><b>19.6 GB</b></span>
+    <a class="tTipWrap" href="/peers"><div class="tTip ttop">Active Torrents: 1,010 seeding, 2 leeching</div><i class="ico"></i><b>1,010</b> <i class="ico"></i><b>2</b></a>
+  </div><section class="upf-stats" aria-label="Transfer">
+    <div class="ipx-stat upf-stat"><span class="ipx-stat__label">Uploaded</span> <span class="ipx-stat__value">14.52 GB</span> <span class="ipx-stat__sub">15,590,731,284 B</span></div>
+    <div class="ipx-stat upf-stat"><span class="ipx-stat__label">Downloaded</span> <span class="ipx-stat__value">19.63 GB</span> <span class="ipx-stat__sub">21,077,551,186 B</span></div>
+    <div class="ipx-stat upf-stat"><span class="ipx-stat__label">Balance</span> <span class="ipx-stat__value">-5.11 GB</span> <span class="ipx-stat__sub">-5,486,819,902 B</span></div>
+  </section></body></html>`
+
+  it("reads the active torrent counts when the label carries them", () => {
+    const stats = parseIptProfile(page, HOSTNAME)
+    expect(stats.seedingCount).toBe(1010)
+    expect(stats.leechingCount).toBe(2)
+  })
+
+  it("prefers the exact byte counts, on the member's own profile only", () => {
+    const own = parseIptProfile(page, HOSTNAME, 12345)
+    expect(own.uploadedBytes).toBe(15_590_731_284n)
+    expect(own.downloadedBytes).toBe(21_077_551_186n)
+    expect(parseIptProfile(page, HOSTNAME, 999).uploadedBytes).toBe(14_500_000_000n)
+  })
+})
+
 // The other fixtures write the username anchor bare, which is why this went
 // unnoticed. The live anchor is a tTipWrap like the stat items and carries a
 // tooltip child, so these use that shape with invented values.

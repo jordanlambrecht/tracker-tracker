@@ -1,6 +1,6 @@
 // src/lib/tracker-platforms/adapters/iptorrents.ts
 //
-// Functions: parseIptCredentials, tryParseBytes, valueAfterLabel, parseUpStatCards,
+// Functions: parseIptCredentials, tryParseBytes, parseTransferCards, valueAfterLabel, parseUpStatCards,
 //            profileDate, parseIptProfile, missingProfileLink, profileMismatch,
 //            fetchHtml, IptorrentsAdapter
 
@@ -60,6 +60,25 @@ function tryParseBytes(value: string): bigint | undefined {
   } catch {
     return undefined
   }
+}
+
+/**
+ * The profile's Uploaded and Downloaded cards, which print the exact byte count
+ * under the rounded figure. They describe the profile's owner.
+ */
+function parseTransferCards(doc: ParsedElement): {
+  uploadedBytes?: bigint
+  downloadedBytes?: bigint
+} {
+  const read = (label: string): bigint | undefined => {
+    for (const card of doc.querySelectorAll(".upf-stat")) {
+      const text = (part: string) =>
+        normalizeWhitespace(card.querySelector(`.ipx-stat__${part}`)?.textContent ?? "")
+      if (text("label") === label) return tryParseBytes(text("sub").replace(/,/g, ""))
+    }
+    return undefined
+  }
+  return { uploadedBytes: read("Uploaded"), downloadedBytes: read("Downloaded") }
 }
 
 /** Extracts the value text of a tTipWrap item once its `.tTip` label text is stripped. */
@@ -174,8 +193,9 @@ export function parseIptProfile(html: string, hostname: string, profileId?: numb
       uploadedBytes = tryParseBytes(value) ?? uploadedBytes
     } else if (label === "Downloaded") {
       downloadedBytes = tryParseBytes(value) ?? downloadedBytes
-    } else if (label === "Active Torrents") {
-      const nums = value.match(/\d+/g)
+    } else if (label.startsWith("Active Torrents")) {
+      // The tooltip carries the counts too: "Active Torrents: 10 seeding, 2 leeching".
+      const nums = value.replace(/,/g, "").match(/\d+/g)
       if (nums && nums.length >= 2) {
         seedingCount = parseInt(nums[0], 10)
         leechingCount = parseInt(nums[1], 10)
@@ -190,6 +210,13 @@ export function parseIptProfile(html: string, hostname: string, profileId?: numb
     if (fallback.uploadedBytes !== undefined) uploadedBytes = fallback.uploadedBytes
     if (fallback.downloadedBytes !== undefined) downloadedBytes = fallback.downloadedBytes
     if (fallback.seedbonus !== undefined) seedbonus = fallback.seedbonus
+  }
+
+  // The stats bar rounds to one decimal, so the profile's exact counts win.
+  if (ownProfile) {
+    const exact = parseTransferCards(doc)
+    uploadedBytes = exact.uploadedBytes ?? uploadedBytes
+    downloadedBytes = exact.downloadedBytes ?? downloadedBytes
   }
 
   // Neither layout yielded a byte total, so this is a page shape the parser
