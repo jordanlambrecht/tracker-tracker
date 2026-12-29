@@ -33,10 +33,9 @@ export const iptorrents: TrackerRegistryEntry = {
   // ── Community ───────────────────────────────────────────────────────
   userClasses: [
     {
-      name: "Peasant",
-      requirements:
-        "Ratio below 0.30 with over 1 GB downloaded for 1 week. Warned to correct the ratio",
-      perks: [{ type: "custom", label: "Seeding only" }],
+      name: "Leecher",
+      requirements: "Jailed by the H&R system: over the H&R limit again after 3 warnings",
+      perks: [{ type: "custom", label: "No downloads, no invites" }],
       outsideLadder: "below",
     },
     {
