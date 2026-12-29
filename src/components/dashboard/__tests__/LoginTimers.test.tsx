@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from "vitest"
 import type { TrackerLatestStats, TrackerSummary } from "@/types/api"
 
 vi.mock("@/data/tracker-registry", () => ({
+  trackerHomeUrl: ({ baseUrl }: { baseUrl: string }) => baseUrl,
   registryEntryFor: ({ registrySlug }: { registrySlug: string | null }) =>
     registrySlug === "alpha" ? { rules: { loginIntervalDays: 30 } } : undefined,
 }))

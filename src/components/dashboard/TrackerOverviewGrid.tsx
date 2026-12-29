@@ -15,7 +15,11 @@ import {
   RedactedText,
   StatusDot,
 } from "@/components/ui"
-import { registryEntryFor, type TrackerRegistryEntry } from "@/data/tracker-registry"
+import {
+  registryEntryFor,
+  type TrackerRegistryEntry,
+  trackerHomeUrl,
+} from "@/data/tracker-registry"
 import { ALL_TRACKERS } from "@/data/trackers"
 import { useClickOutside } from "@/hooks/useClickOutside"
 import { formatAccountAge, formatJoinedDate, formatRatioDisplay } from "@/lib/formatters"
@@ -241,7 +245,7 @@ function TrackerOverviewGrid({ trackers, showHealthIndicators = true }: TrackerO
                       is only the copy stored when it was added. */}
                   {t.linked && (
                     <a
-                      href={t.baseUrl}
+                      href={trackerHomeUrl(t)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="nm-inset-sm bg-control-bg w-7 h-7 flex items-center justify-center text-muted hover:text-accent transition-colors duration-150 shrink-0 rounded-nm-sm"

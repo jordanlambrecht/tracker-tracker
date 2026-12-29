@@ -70,6 +70,11 @@ export interface TrackerRegistryEntry {
   name: string
   abbreviation?: string
   url: string
+  /**
+   * The page "open site" links go to, for a site whose front page shows
+   * nothing. Links only: polling always uses `url`.
+   */
+  homeUrl?: string
   description: string
   platform: PlatformType
   apiPath: string
@@ -165,6 +170,11 @@ export function registryEntryFor(tracker: {
   registrySlug: string | null
 }): TrackerRegistryEntry | undefined {
   return tracker.registrySlug ? getTrackerBySlug(tracker.registrySlug) : undefined
+}
+
+/** Where a link that opens the tracker's site goes. */
+export function trackerHomeUrl(tracker: { registrySlug: string | null; baseUrl: string }): string {
+  return registryEntryFor(tracker)?.homeUrl ?? tracker.baseUrl
 }
 
 /** Where a tracker is polled and how, all from one registry entry. */

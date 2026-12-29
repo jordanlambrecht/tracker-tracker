@@ -7,6 +7,8 @@ export const ilovetorzz: TrackerRegistryEntry = {
   name: "ILoveTorzz",
   abbreviation: "ILT",
   url: "https://ilovetorzz.net",
+  // The front page is the default nginx page.
+  homeUrl: "https://ilovetorzz.net/lounge-shoutbox.php#bottom",
   description: "General tracker on TorrentTrader.",
   platform: "torrenttrader",
   apiPath: "/account.php",

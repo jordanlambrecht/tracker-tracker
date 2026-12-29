@@ -428,6 +428,14 @@ trackerHubSlug: "aither"
 trackerHubSlug: ""
 ```
 
+#### `homeUrl`
+
+Optional. The page that "open site" links go to, for a tracker whose front page shows nothing useful. Polling always uses `url`.
+
+```ts
+homeUrl: "https://example.net/index.php"
+```
+
 #### `statusPageUrl`
 
 Type: `string`
