@@ -33,6 +33,7 @@ const CREDENTIALS: Record<string, string> = {
   tr4ker: CANARY,
   c411: CANARY,
   mam: CANARY,
+  sportscult: cookieBlob(),
   avistaz: cookieBlob({ username: "someone" }),
   filelist: cookieBlob(),
   iptorrents: cookieBlob(),

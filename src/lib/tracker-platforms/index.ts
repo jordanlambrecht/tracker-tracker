@@ -26,6 +26,10 @@ import { Tr4kerAdapter } from "./adapters/tr4ker"
 import { Unit3dAdapter } from "./adapters/unit3d"
 import type { FetchOptions, TrackerAdapter } from "./contract"
 
+// No stats API, read from the user control panel
+
+import { SportscultAdapter } from "./adapters/sportscult"
+
 const adapters: Record<string, TrackerAdapter> = {
   animebytes: new AnimeBytesAdapter(),
   avistaz: new AvistazAdapter(),
@@ -34,6 +38,7 @@ const adapters: Record<string, TrackerAdapter> = {
   digitalcore: new DigitalCoreAdapter(),
   filelist: new FilelistAdapter(),
   gazelle: new GazelleAdapter(),
+  sportscult: new SportscultAdapter(),
   ggn: new GGnAdapter(),
   hawke: new HawkeAdapter(),
   iptorrents: new IptorrentsAdapter(),

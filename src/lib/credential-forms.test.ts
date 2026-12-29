@@ -75,6 +75,7 @@ describe("credentialFormFor", () => {
         "ggn",
         "iptorrents",
         "luminance",
+        "sportscult",
         "retrotoon",
       ].sort()
     )
