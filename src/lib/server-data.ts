@@ -30,6 +30,7 @@ import "server-only"
 import { and, asc, desc, eq, gte, sql } from "drizzle-orm"
 import { trackerSiteFor } from "@/data/tracker-registry"
 import { DEFAULT_TRACKER_COLOR } from "@/lib/constants"
+import { isInfiniteRatio } from "@/lib/data-transforms"
 import { db } from "@/lib/db"
 import { registryEntryForStoredUrl } from "@/lib/db/backfill-registry-slug"
 import {
@@ -560,15 +561,17 @@ function serializeSnapshot(
   },
   mask: (v: string | null) => string | null
 ): Snapshot {
+  const ratioIsInfinite =
+    s.downloadedBytes !== null && isInfiniteRatio(s.uploadedBytes ?? 0n, s.downloadedBytes)
   return {
     polledAt: s.polledAt.toISOString(),
     uploadedBytes: s.uploadedBytes?.toString() ?? "0",
     downloadedBytes: s.downloadedBytes?.toString() ?? "0",
-    ratio: s.downloadedBytes === 0n && (s.uploadedBytes ?? 0n) > 0n ? null : s.ratio,
+    ratio: ratioIsInfinite ? null : s.ratio,
     // Same predicate tracker-serializer.ts uses for TrackerLatestStats. `ratio`
     // is null here because JSON cannot carry Infinity, so without this flag the
     // consumer cannot tell an infinite ratio from a never-measured one.
-    ratioIsInfinite: s.downloadedBytes === 0n && (s.uploadedBytes ?? 0n) > 0n,
+    ratioIsInfinite,
     bufferBytes: s.bufferBytes?.toString() ?? "0",
     seedingCount: s.seedingCount,
     leechingCount: s.leechingCount,

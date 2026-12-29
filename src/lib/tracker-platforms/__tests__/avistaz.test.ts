@@ -105,8 +105,8 @@ describe("parseAvistazProfile", () => {
     expect(stats.group).toBe("Member")
     expect(stats.uploadedBytes).toBe(BigInt(32_640_000_000)) // 32.64 GB decimal
     expect(stats.downloadedBytes).toBe(BigInt(1_000)) // 1.00 KB decimal
-    // Derived from the byte totals, not the ratio bar's capped "999999.99"
-    expect(stats.ratio).toBe(32_640_000)
+    // 1 KB down counts as nothing downloaded; the site caps this at "999999.99"
+    expect(stats.ratio).toBe(Infinity)
     expect(stats.seedingCount).toBe(2)
     expect(stats.leechingCount).toBe(0)
     expect(stats.seedbonus).toBe(285.8)

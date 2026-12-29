@@ -18,7 +18,14 @@ describe("computeRatio", () => {
   })
 
   it("computes a normal ratio", () => {
-    expect(computeRatio(1000n, 500n)).toBe(2)
+    expect(computeRatio(10_000n, 5_000n)).toBe(2)
+  })
+
+  it("counts a download of 1 KiB or less as nothing downloaded", () => {
+    expect(computeRatio(82_469_089_668n, 1n)).toBe(Infinity)
+    expect(computeRatio(25_125_558_682n, 1024n)).toBe(Infinity)
+    expect(computeRatio(2050n, 1025n)).toBe(2)
+    expect(computeRatio(0n, 1024n)).toBe(0)
   })
 
   it("is immune to however the site encodes an infinite ratio", () => {

@@ -4,6 +4,7 @@ import "server-only"
 import type { PlatformType } from "@/data/platform-types"
 import { trackerSiteFor } from "@/data/tracker-registry"
 import { DEFAULT_TRACKER_COLOR } from "@/lib/constants"
+import { isInfiniteRatio } from "@/lib/data-transforms"
 import type { TrackerRow as FullTrackerRow, TrackerSnapshotRow } from "@/lib/db/schema"
 import type { TrackerProwlarrState, TrackerSummary } from "@/types/api"
 import type { PlatformMeta } from "@/types/tracker-stats"
@@ -83,11 +84,15 @@ export function serializeTrackerResponse(
       ? {
           // Derived from byte totals, not the stored `ratio`. JSON turns Infinity
           // into null, so this flag is what carries an infinite ratio.
-          ratioIsInfinite: latest.downloadedBytes === 0n && latest.uploadedBytes > 0n,
+          ratioIsInfinite: isInfiniteRatio(latest.uploadedBytes, latest.downloadedBytes),
           // Never emit a non-finite number, nor a stored ratio (some trackers
           // report 0) that contradicts an infinite one
           ratio:
-            latest.downloadedBytes !== 0n && Number.isFinite(latest.ratio) ? latest.ratio : null,
+            latest.downloadedBytes !== 0n &&
+            !isInfiniteRatio(latest.uploadedBytes, latest.downloadedBytes) &&
+            Number.isFinite(latest.ratio)
+              ? latest.ratio
+              : null,
           uploadedBytes: latest.uploadedBytes.toString(),
           downloadedBytes: latest.downloadedBytes.toString(),
           seedingCount: latest.seedingCount,

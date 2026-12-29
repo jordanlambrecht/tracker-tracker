@@ -48,8 +48,8 @@ const mockSnapshot = {
   trackerId: 1,
   polledAt: new Date("2026-01-01"),
   ratio: 2.5,
-  uploadedBytes: BigInt(1000),
-  downloadedBytes: BigInt(500),
+  uploadedBytes: BigInt(10000),
+  downloadedBytes: BigInt(4000),
   seedingCount: 10,
   leechingCount: 2,
   requiredRatio: null,
@@ -57,7 +57,7 @@ const mockSnapshot = {
   freeleechTokens: null,
   username: "testuser",
   group: "Elite",
-  bufferBytes: BigInt(500),
+  bufferBytes: BigInt(6000),
   seedbonus: null,
   hitAndRuns: null,
   shareScore: null,
@@ -100,7 +100,7 @@ describe("serializeTrackerResponse", () => {
     const mask = () => "▓▓▓"
     const result = serializeTrackerResponse(mockTracker, mockSnapshot, mask)
     expect(result.latestStats?.username).toBe("▓▓▓")
-    expect(result.latestStats?.uploadedBytes).toBe("1000")
+    expect(result.latestStats?.uploadedBytes).toBe("10000")
   })
 })
 
@@ -110,6 +110,14 @@ describe("serializeTrackerResponse infinite ratio", () => {
     const result = serializeTrackerResponse(mockTracker, snapshot, (v) => v ?? null)
     expect(result.latestStats?.ratioIsInfinite).toBe(true)
     expect(result.latestStats?.ratio).toBeNull()
+  })
+
+  it("replaces a ratio in the millions stored against a stray byte", () => {
+    const snapshot = { ...mockSnapshot, ratio: 10000, downloadedBytes: BigInt(1) }
+    const result = serializeTrackerResponse(mockTracker, snapshot, (v) => v ?? null)
+    expect(result.latestStats?.ratioIsInfinite).toBe(true)
+    expect(result.latestStats?.ratio).toBeNull()
+    expect(result.latestStats?.downloadedBytes).toBe("1")
   })
 })
 
@@ -206,14 +214,14 @@ describe("serializeTrackerResponse tracker list fields", () => {
       latestStats: {
         ratioIsInfinite: false,
         ratio: 2.5,
-        uploadedBytes: "1000",
-        downloadedBytes: "500",
+        uploadedBytes: "10000",
+        downloadedBytes: "4000",
         seedingCount: 10,
         leechingCount: 2,
         requiredRatio: null,
         warned: false,
         freeleechTokens: null,
-        bufferBytes: "500",
+        bufferBytes: "6000",
         hitAndRuns: null,
         seedbonus: null,
         shareScore: null,

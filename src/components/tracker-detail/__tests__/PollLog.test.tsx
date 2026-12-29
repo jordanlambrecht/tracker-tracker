@@ -65,8 +65,8 @@ describe("PollLog ratio column (infinite ratio)", () => {
     const unmeasured: Snapshot = {
       ...baseSnapshot,
       polledAt: "2026-08-14T12:00:00.000Z",
-      uploadedBytes: "500",
-      downloadedBytes: "500",
+      uploadedBytes: "5000",
+      downloadedBytes: "5000",
       ratio: null,
       ratioIsInfinite: false,
     }
@@ -89,8 +89,8 @@ describe("PollLog ratio column (infinite ratio)", () => {
     const finite: Snapshot = {
       ...baseSnapshot,
       polledAt: "2026-08-14T12:00:00.000Z",
-      uploadedBytes: "2500",
-      downloadedBytes: "1000",
+      uploadedBytes: "25000",
+      downloadedBytes: "10000",
       ratio: 2.5,
       ratioIsInfinite: false,
     }

@@ -3,7 +3,7 @@
 // Functions: lastDayEnds, computeDelta, snapshotRatio, ratioTrend24h,
 //            compareBigIntDesc, computePctChange,
 //            floatBytesToBigInt, signedFloatBytesToBigInt, computeBufferBytes,
-//            computeRatio, isUnixTimestampOnDate,
+//            isInfiniteRatio, computeRatio, isUnixTimestampOnDate,
 //            sanitizeHost, stripTrailingSlash
 
 import type { TrendDirection } from "@/components/ui/StatCard"
@@ -130,6 +130,18 @@ export function computeBufferBytes(uploaded: bigint, downloaded: bigint): bigint
   return uploaded - downloaded
 }
 
+/** Downloads up to this size count as nothing downloaded when reading a ratio. */
+const NEGLIGIBLE_DOWNLOAD_BYTES = 1024n
+
+/**
+ * Uploads against no meaningful download. Some sites report a stray byte or
+ * 1 KiB for an account that never downloaded, and dividing by that shows a
+ * ratio in the millions. The byte totals themselves are left as reported.
+ */
+export function isInfiniteRatio(uploaded: bigint, downloaded: bigint): boolean {
+  return uploaded > 0n && downloaded <= NEGLIGIBLE_DOWNLOAD_BYTES
+}
+
 /**
  * Ratio derived from byte totals rather than a tracker's own `ratio` field.
  *
@@ -137,11 +149,12 @@ export function computeBufferBytes(uploaded: bigint, downloaded: bigint): bigint
  * a misleading 0 that renders as critical. The byte totals are unambiguous, so
  * derive from them.
  *
- * Returns `Infinity` for uploads with zero downloads. Callers serializing to
+ * Returns `Infinity` for uploads with zero or negligible downloads. Callers serializing to
  * JSON must handle that (see `ratioIsInfinite` in the tracker serializer).
  */
 export function computeRatio(uploaded: bigint, downloaded: bigint): number {
-  if (downloaded === 0n) return uploaded > 0n ? Infinity : 0
+  if (isInfiniteRatio(uploaded, downloaded)) return Infinity
+  if (downloaded === 0n) return 0
   return Number(uploaded) / Number(downloaded)
 }
 

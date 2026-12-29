@@ -482,7 +482,7 @@ describe("GGnAdapter ratio", () => {
   })
 
   it("derives rather than zeroing when the string is plain nonsense", async () => {
-    mockBothCalls({ stats: { ratio: "N/A", uploaded: 300, downloaded: 100 } })
+    mockBothCalls({ stats: { ratio: "N/A", uploaded: 30000, downloaded: 10000 } })
 
     const stats = await adapter.fetchStats("https://gazellegames.net", "key", "/api.php")
 
