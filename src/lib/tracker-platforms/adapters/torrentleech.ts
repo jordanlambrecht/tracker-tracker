@@ -1,4 +1,5 @@
 // src/lib/tracker-platforms/adapters/torrentleech.ts
+// Functions: parseTlPoints
 //
 // Functions: parseTlCredentials, login, textAfterNode, firstText, topBarCell, parenCount,
 //            trailingCount, parseTlProfile, fetchHtml, withTlSession, TorrentleechAdapter
