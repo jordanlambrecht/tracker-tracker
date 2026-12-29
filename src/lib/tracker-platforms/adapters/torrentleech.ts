@@ -1,6 +1,7 @@
 // src/lib/tracker-platforms/adapters/torrentleech.ts
 //
-// Functions: parseTlCredentials, login, tlJoinedDate, textAfterNode, firstText, topBarCell, parenCount,
+// Functions: tlJoinedDate
+// Functions: parseTlCredentials, login, textAfterNode, firstText, topBarCell, parenCount,
 //            trailingCount, parseTlProfile, fetchHtml, withTlSession, TorrentleechAdapter
 
 import { type HTMLElement as ParsedElement, parse as parseHtml } from "node-html-parser"
@@ -196,13 +197,6 @@ function parenCount(text: string): number | null {
   return match ? parseInt(match[1].replace(/,/g, ""), 10) : null
 }
 
-/** The last standalone integer in a cell, for cells that carry only a count. */
-function trailingCount(text: string): number | null {
-  const matches = text.match(/\d[\d,]*/g)
-  if (!matches) return null
-  return parseInt(matches[matches.length - 1].replace(/,/g, ""), 10)
-}
-
 const MONTHS = [
   "january",
   "february",
@@ -233,6 +227,13 @@ function tlJoinedDate(doc: ParsedElement): string | undefined {
     return `${match[3]}-${String(month + 1).padStart(2, "0")}-${match[1].padStart(2, "0")}`
   }
   return undefined
+}
+
+/** The last standalone integer in a cell, for cells that carry only a count. */
+function trailingCount(text: string): number | null {
+  const matches = text.match(/\d[\d,]*/g)
+  if (!matches) return null
+  return parseInt(matches[matches.length - 1].replace(/,/g, ""), 10)
 }
 
 /** @internal Used by tests. */
