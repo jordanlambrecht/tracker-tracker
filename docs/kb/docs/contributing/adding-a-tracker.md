@@ -71,6 +71,7 @@ Full template:
 //   - apiPath must match platform default:
 //       unit3d   → "/api/user"
 //       gazelle  → "/ajax.php"
+//       torrenttrader → "/account.php"
 //       ggn      → "/api.php"
 //       avistaz  → "/profile"
 //   - url: the https origin only, no path, port or trailing slash
@@ -267,6 +268,7 @@ Which adapter handles API requests. This tells the scheduler how to fetch stats.
 | `"filelist"`     | FileList, cookie auth + profile scraping                    |
 | `"iptorrents"`   | IPTorrents, cookie auth + profile scraping                  |
 | `"torrentleech"` | TorrentLeech, username/password login + profile scraping    |
+| `"torrenttrader"` | TorrentTrader sites, cookie auth + account page scraping    |
 | `"hawke"`        | HawkeUno, API key against `/api/profile`                    |
 | `"retrotoon"`    | RetroToon World, cookie auth + profile scraping             |
 | `"tr4ker"`       | TR4KER, API key against `/api/me`                           |
@@ -425,6 +427,14 @@ The tracker's slug on [trackerhub.xyz](https://trackerhub.xyz), if the tracker i
 ```typescript
 trackerHubSlug: "aither"
 trackerHubSlug: ""
+```
+
+#### `homeUrl`
+
+Optional. The page that "open site" links go to, for a tracker whose front page shows nothing useful. Polling always uses `url`.
+
+```ts
+homeUrl: "https://example.net/index.php"
 ```
 
 #### `statusPageUrl`

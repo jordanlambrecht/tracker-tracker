@@ -37,7 +37,7 @@ import type {
 } from "@/components/ui/StatCard"
 import { StatCard } from "@/components/ui/StatCard"
 import { StatusDot } from "@/components/ui/StatusDot"
-import { registryBonusName } from "@/data/tracker-registry"
+import { registryBonusName, trackerHomeUrl } from "@/data/tracker-registry"
 import { formatBytesNum, formatCount, formatRatio } from "@/lib/formatters"
 import type { SlotCategory, SlotContext } from "@/types/slots"
 import { metaFor } from "@/types/tracker-stats"
@@ -444,7 +444,7 @@ const loginDeadlineSlot: SlotDefinition<LoginDeadlineCardProps> = {
       // The user's configured tracker URL. Same destination the detail
       // header and dashboard login timers already link to. Undefined when
       // unset so the button is omitted instead of pointing nowhere.
-      loginUrl: ctx.tracker.baseUrl || undefined,
+      loginUrl: trackerHomeUrl(ctx.tracker) || undefined,
     }
   },
 }

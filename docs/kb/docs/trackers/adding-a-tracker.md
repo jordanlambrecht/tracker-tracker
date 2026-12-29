@@ -19,6 +19,7 @@ Click the **+** button next to "Trackers" in the sidebar, or go to `/trackers/ne
 
     | Name               | Abbreviation |
     | ------------------ | ------------ |
+    | 0DayFiles          | 0DF          |
     | Aither             | ATH          |
     | Blutopia           | BLU          |
     | Concertos          | CON          |
@@ -142,6 +143,13 @@ Click the **+** button next to "Trackers" in the sidebar, or go to `/trackers/ne
     | ------------ | ------------ |
     | TorrentLeech | TL           |
 
+=== "TorrentTrader"
+
+    | Name           | Abbreviation |
+    | -------------- | ------------ |
+    | ExecuteOrder66 | EO66         |
+    | ILoveTorzz     | ILT          |
+
 === "Luminance"
 
     | Name             | Abbreviation |
@@ -243,6 +251,23 @@ Location varies by platform:
 
     !!! info "DigitalCore's API key won't work"
         DigitalCore has an API key feature, but it only allows access to torrent search endpoints. User stats require session cookies, which is why Tracker Tracker uses the cookie approach.
+
+=== "TorrentTrader"
+
+    TorrentTrader sites have no stats API, so Tracker Tracker reads your account page with your browser session.
+
+    1. Open the site in your browser and log in
+    2. Open DevTools (F12 or Cmd+Option+I)
+    3. Go to the **Network** tab
+    4. Refresh the page
+    5. Click any request to the site
+    6. Find the `Cookie` header in **Request Headers**
+    7. **Right-click** the Cookie header and select **Copy Value**
+
+    Paste it into the Add Tracker dialog. It needs the `uid` and `pass` cookies. The User-Agent gets captured automatically, so add or update the tracker from the same browser you are logged in with.
+
+    !!! warning "Cookie expiration"
+        Session cookies expire when you log out. When polling fails with "Session expired," log back in and re-copy the cookie string.
 
 === "TorrentLeech"
 
@@ -358,6 +383,10 @@ Different platforms expose different stats:
 ### Gazelle: extra data on RED
 
 REDacted and Phoenix Project return additional fields (warned status, join date, avatar, and detailed seeding/leeching counts), which gives richer info than other Gazelle trackers.
+
+### TorrentTrader
+
+TorrentTrader sites give you upload, download, ratio, buffer, seeding count, leeching count and bonus points. They don't show hit and runs, a required ratio, a warned status or freeleech tokens.
 
 ### GGn quirks
 

@@ -93,7 +93,10 @@ describe("AddTrackerDialog join date visibility", () => {
     expect(screen.queryByLabelText(JOIN_DATE)).not.toBeInTheDocument()
   })
 
-  const SHOWN = [["hawke", "HAWKE-UNO"]] as const
+  const SHOWN = [
+    ["hawke", "HAWKE-UNO"],
+    ["torrenttrader", "ILoveTorzz"],
+  ] as const
 
   it.each(SHOWN)("shows it for %s", async (_platform, trackerName) => {
     const user = userEvent.setup()

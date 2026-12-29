@@ -6,7 +6,7 @@ import { CHART_THEME } from "@/components/charts/lib/theme"
 import { ExternalLinkIcon } from "@/components/ui/Icons"
 import { SectionToggle } from "@/components/ui/SectionToggle"
 import { StatCard } from "@/components/ui/StatCard"
-import { registryEntryFor } from "@/data/tracker-registry"
+import { registryEntryFor, trackerHomeUrl } from "@/data/tracker-registry"
 import type { TrackerSummary } from "@/types/api"
 
 interface TimerEntry {
@@ -60,7 +60,7 @@ export function LoginTimers({ trackers, expanded, onToggleExpanded }: LoginTimer
           {entries.map(({ tracker, loginIntervalDays, lastAccessAt }) => (
             <a
               key={tracker.id}
-              href={tracker.baseUrl}
+              href={trackerHomeUrl(tracker)}
               target="_blank"
               rel="noopener noreferrer"
               className="group relative block"

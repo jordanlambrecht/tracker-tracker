@@ -21,6 +21,7 @@
 //   - apiPath must match platform default:
 //       unit3d   → "/api/user"
 //       gazelle  → "/ajax.php"
+//       torrenttrader → "/account.php"
 //       ggn      → "/api.php"
 //       avistaz  → "/profile"
 //   - url: the https origin only, no path, port or trailing slash
