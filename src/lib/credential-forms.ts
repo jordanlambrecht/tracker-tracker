@@ -1,6 +1,6 @@
 // src/lib/credential-forms.ts
 //
-// Functions: resolveFieldLabel, tokenForm, withTokenPlaceholder, credentialFormFor, credentialFormForPlatform,
+// Functions: resolveFieldLabel, tokenForm, credentialFormFor, credentialFormForPlatform,
 //            maxTokenLengthFor, cleanCookies, checkToken, checkCookies,
 //            validateCredentialValues, buildCredentialBlob
 
@@ -363,7 +363,7 @@ export const CREDENTIAL_FORMS = {
       },
     },
   },
-  speedapp: tokenForm("Your API token from the tracker's settings page", true),
+  speedapp: tokenForm("Personal API token with the Read basic profile info scope", true),
 } satisfies Record<PlatformType, CredentialForm>
 
 /**
@@ -391,19 +391,6 @@ export function credentialFormForPlatform(platform: string): CredentialForm {
   // inherited function and skip the fallback.
   if (!Object.hasOwn(CREDENTIAL_FORMS, platform)) return CREDENTIAL_FORMS.custom
   return CREDENTIAL_FORMS[platform as PlatformType]
-}
-
-/** A token form with a tracker's own placeholder, for a token that needs explaining. */
-export function withTokenPlaceholder(
-  form: CredentialForm,
-  placeholder: string | undefined
-): CredentialForm {
-  if (!placeholder || form.kind !== "token") return form
-  return {
-    ...form,
-    dialog: { ...form.dialog, secret: { ...form.dialog.secret, placeholder } },
-    sheet: { ...form.sheet, secret: { ...form.sheet.secret, placeholder } },
-  }
 }
 
 /**

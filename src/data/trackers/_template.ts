@@ -48,7 +48,7 @@ export const mytracker: TrackerRegistryEntry = {
   // Platform-specific fields (uncomment for your platform):
   //   gazelleAuthStyle: "token",   // gazelle only. "token" | "raw"
   //   gazelleEnrich: true,         // gazelle only. Enables enrichment call
-  //   tokenPlaceholder: "",        // token platforms only. Replaces the token field's placeholder
+  //   speedappClassNames: [],      // speedapp only. Class names, indexed by class id
   //   unit3dAuthStyle: "bearer",   // unit3d only. "bearer" | "query"
   apiPath: "/api/user", // unit3d: "/api/user" | gazelle: "/ajax.php" | ggn: "/api.php"
 

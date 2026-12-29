@@ -15,7 +15,6 @@ import {
   EMPTY_CREDENTIAL_VALUES,
   maxTokenLengthFor,
   validateCredentialValues,
-  withTokenPlaceholder,
 } from "./credential-forms"
 
 const UA = "Mozilla/5.0 (Test)"
@@ -53,26 +52,6 @@ describe("CREDENTIAL_FORMS coverage", () => {
       extraCookieNames: ["sid"],
       requiredCookieNames: ["sid"],
     })
-  })
-})
-
-describe("withTokenPlaceholder", () => {
-  it("puts a tracker's own token placeholder in the dialog and the sheet", () => {
-    const form = withTokenPlaceholder(CREDENTIAL_FORMS.speedapp, "Personal token")
-    expect(form.dialog.secret?.placeholder).toBe("Personal token")
-    expect(form.sheet.secret?.placeholder).toBe("Personal token")
-  })
-
-  it("returns the platform form unchanged without a token placeholder", () => {
-    expect(withTokenPlaceholder(CREDENTIAL_FORMS.speedapp, undefined)).toBe(
-      CREDENTIAL_FORMS.speedapp
-    )
-  })
-
-  it("leaves a non-token form alone", () => {
-    expect(withTokenPlaceholder(CREDENTIAL_FORMS.retrotoon, "Personal token")).toBe(
-      CREDENTIAL_FORMS.retrotoon
-    )
   })
 })
 

@@ -12,10 +12,32 @@ export const speedapp: TrackerRegistryEntry = {
 
   platform: "speedapp",
   apiPath: "/api/me",
-  // Only a personal token (Settings > API tokens) with the "Read basic profile
-  // info" (profile.basic) scope reaches /api/me. A token from the older
-  // /api/login flow only reaches the torrent endpoints and gets a 403.
-  tokenPlaceholder: "Personal API token (Settings > API tokens) with Read basic profile info",
+  // Index is the class id /api/me sends. The names are in the translations the
+  // public login page loads.
+  speedappClassNames: [
+    "Peasant",
+    "User",
+    "Power User",
+    "Elite User",
+    "Xtreme User",
+    "Super User",
+    "Legend User",
+    "VIP",
+    "Legend VIP",
+    "Hyper Seeder",
+    "Hall of Fame",
+    "Helper",
+    "Junior Uploader",
+    "Uploader",
+    "Elite Uploader",
+    "Encoder",
+    "Junior Moderator",
+    "Moderator",
+    "Administrator",
+    "Supervisor",
+    "Owner",
+    "Coder",
+  ],
 
   specialty: "General",
   contentCategories: [
@@ -39,7 +61,7 @@ export const speedapp: TrackerRegistryEntry = {
   trackerHubSlug: "",
   statusPageUrl: "",
 
-  // The class ladder is only published to members, so none is recorded.
+  // The class requirements are only published to members, so none are recorded.
   userClasses: [],
   releaseGroups: [],
   bannedGroups: [],

@@ -15,7 +15,6 @@ import {
   credentialFormFor,
   EMPTY_CREDENTIAL_VALUES,
   validateCredentialValues,
-  withTokenPlaceholder,
 } from "@/lib/credential-forms"
 import type { TrackerSummary } from "@/types/api"
 
@@ -78,9 +77,7 @@ function LinkTrackerDialog({
   }
 
   const entry = ADDABLE_TRACKERS.find((t) => t.slug === slug)
-  const credentialForm = entry
-    ? withTokenPlaceholder(credentialFormFor(entry), entry.tokenPlaceholder)
-    : null
+  const credentialForm = entry ? credentialFormFor(entry) : null
 
   async function handleSubmit() {
     if (!entry || !credentialForm) {

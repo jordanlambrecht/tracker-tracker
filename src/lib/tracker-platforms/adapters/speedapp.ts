@@ -3,13 +3,9 @@
 // Functions: stringOrNull, numeric, className, parseSpeedAppUser, fetchUser,
 //            SpeedAppAdapter
 //
-// RetroFlix and SpeedApp answer GET /api/me with the same account object and
-// the same {"error":true,"message":...} envelope on a refusal, behind a Bearer
-// token. It is neither UNIT3D (/api/user, api_token) nor TR4KER (X-Api-Key), so
-// it gets its own platform, named after SpeedApp, whose software RetroFlix runs.
-// The two sites spell the bonus differently (SpeedApp `credits`, RetroFlix
-// `seed_bonus`), and only SpeedApp sends seeding, H&R and freeleech token counts
-// and the warned flag. SpeedApp sends the member id as `id`, RetroFlix as `user_id`.
+// SpeedApp's own software. RetroFlix has run on it since 2026-12-21, and both
+// sites answer GET /api/me with the same account object. It needs a personal
+// token with the profile.basic scope: anything less gets a 403.
 
 import { computeBufferBytes, computeRatio } from "@/lib/data-transforms"
 import { validateHeaderToken } from "@/lib/tracker-credentials/header-token"
@@ -19,16 +15,13 @@ import { requireBytes } from "../helpers/bytes"
 import { pollError } from "../helpers/poll-error"
 
 interface SpeedAppUser {
-  username?: string
-  user_id?: number
   id?: number
-  class?: string | number
+  username?: string
+  class?: number
   uploaded?: number
   downloaded?: number
   credits?: number | string | null
-  seed_bonus?: number | string | null
   created_at?: string | null
-  avatar_url?: string | null
   seeding_count?: number | null
   warned?: boolean | null
   hit_and_run_count?: number | null
@@ -42,10 +35,7 @@ function stringOrNull(value: unknown): string | null {
   return trimmed === "" ? null : trimmed
 }
 
-/**
- * A count or a decimal the API reports as a number, or as the numeric string a
- * Laravel decimal cast produces. Anything else is unknown, never 0.
- */
+/** A number, also when sent as a numeric string. Anything else is unknown, never 0. */
 function numeric(value: unknown): number | null {
   if (typeof value === "number") return Number.isFinite(value) ? value : null
   if (typeof value === "string" && value.trim() !== "") {
@@ -55,36 +45,37 @@ function numeric(value: unknown): number | null {
   return null
 }
 
-/** Both sites send the class as a numeric id. It is shown as sent. */
-function className(value: unknown): string | null {
-  if (typeof value === "number" && Number.isFinite(value)) return String(value)
-  return stringOrNull(value)
+/** The class id's name on this site, or the id as sent when the list has none. */
+function className(value: unknown, names: readonly string[] = []): string | null {
+  const id = numeric(value)
+  return id === null ? null : (names[id] ?? String(id))
 }
 
-function parseSpeedAppUser(user: SpeedAppUser, hostname: string): TrackerStats {
+function parseSpeedAppUser(
+  user: SpeedAppUser,
+  hostname: string,
+  classNames?: readonly string[]
+): TrackerStats {
   const uploadedBytes = requireBytes(user.uploaded, "uploaded", hostname)
   const downloadedBytes = requireBytes(user.downloaded, "downloaded", hostname)
-  const userId = numeric(user.user_id) ?? numeric(user.id)
+  const userId = numeric(user.id)
 
   return {
     username: stringOrNull(user.username) ?? "",
-    group: className(user.class),
+    group: className(user.class, classNames),
     uploadedBytes,
     downloadedBytes,
-    // RetroFlix also sends a ratio, but it renders a zero-download account as a
-    // glyph, so the ratio is derived from the totals.
     ratio: computeRatio(uploadedBytes, downloadedBytes),
     bufferBytes: computeBufferBytes(uploadedBytes, downloadedBytes),
     seedingCount: numeric(user.seeding_count),
     leechingCount: null,
-    seedbonus: numeric(user.credits) ?? numeric(user.seed_bonus),
+    seedbonus: numeric(user.credits),
     hitAndRuns: numeric(user.hit_and_run_count),
     requiredRatio: null,
     warned: typeof user.warned === "boolean" ? user.warned : null,
     freeleechTokens: numeric(user.free_leech_tokens),
     remoteUserId: userId !== null && Number.isInteger(userId) ? userId : undefined,
     joinedDate: stringOrNull(user.created_at) ?? undefined,
-    avatarUrl: stringOrNull(user.avatar_url) ?? undefined,
   }
 }
 
@@ -107,7 +98,7 @@ export class SpeedAppAdapter implements TrackerAdapter {
     const token = validateHeaderToken(apiToken)
     const hostname = new URL(baseUrl).hostname
     const data = await fetchUser(new URL(apiPath, baseUrl).toString(), hostname, token, options)
-    return parseSpeedAppUser(data, hostname)
+    return parseSpeedAppUser(data, hostname, options?.speedappClassNames)
   }
 
   async fetchRaw(

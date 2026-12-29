@@ -293,13 +293,10 @@ Location varies by platform:
 
 === "SpeedApp"
 
-    RetroFlix runs on SpeedApp's software, so both share one API. Tracker Tracker sends your token as a Bearer credential to `/api/me`.
+    RetroFlix runs on SpeedApp's software, so both work the same way. On either site, create a personal token under **Settings → API tokens** and tick **Read basic profile info** (`profile.basic`). Tracker Tracker sends it as a Bearer credential to `/api/me`.
 
-    - **RetroFlix**: copy the API key from your account settings.
-    - **SpeedApp**: create a personal token under **Settings → API tokens** and tick **Read basic profile info** (`profile.basic`). A token from the older `/api/login` flow, such as the one Prowlarr uses, only reaches the torrent endpoints.
-
-    !!! warning "A SpeedApp token without the profile scope reads as an authentication failure"
-        SpeedApp refuses such a token with a 403, which shows as "Authentication failed". Create a personal token with the scope ticked and replace the old one.
+    !!! warning "A token without the profile scope reads as an authentication failure"
+        The site refuses such a token with a 403, which shows as "Authentication failed". That includes RetroFlix tokens from before its move to the new software on 2026-12-21 and tokens from the older `/api/login` flow. Create a personal token with the scope ticked and replace the old one.
 
 === "C411"
 
@@ -384,7 +381,7 @@ REDacted and Phoenix Project return additional fields (warned status, join date,
 
 ### SpeedApp
 
-RetroFlix and SpeedApp give you upload, download, ratio, buffer and bonus points. Seeding count, hit and runs, warned status and freeleech tokens depend on the site. They don't show a leeching count or a required ratio.
+RetroFlix and SpeedApp give you upload, download, ratio, buffer, bonus points, class, seeding count, hit and runs, warned status and freeleech tokens. They don't show a leeching count or a required ratio.
 
 ---
 
