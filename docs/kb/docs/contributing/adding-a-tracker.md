@@ -72,7 +72,7 @@ Full template:
 //       unit3d   → "/api/user"
 //       gazelle  → "/ajax.php"
 //       ggn      → "/api.php"
-//       apime    → "/api/me"
+//       speedapp → "/api/me"
 //       avistaz  → "/profile"
 //   - url: the https origin only, no path, port or trailing slash
 //   - contentCategories: values must come from the allowed list above
@@ -272,7 +272,7 @@ Which adapter handles API requests. This tells the scheduler how to fetch stats.
 | `"retrotoon"`    | RetroToon World, cookie auth + profile scraping             |
 | `"tr4ker"`       | TR4KER, API key against `/api/me`                           |
 | `"c411"`         | C411, Bearer API key against `/api/user/profile`            |
-| `"apime"`        | RetroFlix and SpeedApp, Bearer token against /api/me        |
+| `"speedapp"`     | RetroFlix and SpeedApp, Bearer token against /api/me        |
 | `"animebytes"`   | AnimeBytes, key and username against `/api/stats/personal`  |
 | `"luminance"`    | Luminance, username/password login + profile scraping       |
 | `"custom"`       | Placeholder, not implemented yet                            |

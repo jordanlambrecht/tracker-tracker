@@ -17,7 +17,7 @@ export const VALID_PLATFORM_TYPES = [
   "retrotoon",
   "tr4ker",
   "c411",
-  "apime",
+  "speedapp",
   "animebytes",
   "luminance",
 ] as const
@@ -41,7 +41,7 @@ export const DEFAULT_API_PATHS: Record<string, string> = {
   retrotoon: "/userdetails.php",
   tr4ker: "/api/me",
   c411: "/api/user/profile",
-  apime: "/api/me",
+  speedapp: "/api/me",
   animebytes: "/api/stats/personal",
   luminance: "/user.php",
 }

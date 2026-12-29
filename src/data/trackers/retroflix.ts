@@ -10,7 +10,7 @@ export const retroflix: TrackerRegistryEntry = {
   // Description and categories from Prowlarr's RetroFlix.cs definition.
   description: "Private tracker for classic movies, TV and general releases.",
 
-  platform: "apime",
+  platform: "speedapp",
   apiPath: "/api/me",
 
   specialty: "Classic Movies / TV",

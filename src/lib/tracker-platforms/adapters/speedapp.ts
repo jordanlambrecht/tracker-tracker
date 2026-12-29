@@ -1,12 +1,12 @@
-// src/lib/tracker-platforms/adapters/apime.ts
+// src/lib/tracker-platforms/adapters/speedapp.ts
 //
-// Functions: stringOrNull, numeric, className, parseApimeUser, fetchUser,
-//            ApimeAdapter
+// Functions: stringOrNull, numeric, className, parseSpeedAppUser, fetchUser,
+//            SpeedAppAdapter
 //
 // RetroFlix and SpeedApp answer GET /api/me with the same account object and
 // the same {"error":true,"message":...} envelope on a refusal, behind a Bearer
 // token. It is neither UNIT3D (/api/user, api_token) nor TR4KER (X-Api-Key), so
-// it gets its own platform, named after the /api/me shape rather than a site.
+// it gets its own platform, named after SpeedApp, whose software RetroFlix runs.
 // The two sites spell the bonus differently (SpeedApp `credits`, RetroFlix
 // `seed_bonus`), and only SpeedApp sends seeding, H&R and freeleech token counts
 // and the warned flag. SpeedApp sends the member id as `id`, RetroFlix as `user_id`.
@@ -18,7 +18,7 @@ import { adapterFetch } from "../helpers/adapter-fetch"
 import { requireBytes } from "../helpers/bytes"
 import { pollError } from "../helpers/poll-error"
 
-interface ApimeUser {
+interface SpeedAppUser {
   username?: string
   user_id?: number
   id?: number
@@ -61,7 +61,7 @@ function className(value: unknown): string | null {
   return stringOrNull(value)
 }
 
-function parseApimeUser(user: ApimeUser, hostname: string): TrackerStats {
+function parseSpeedAppUser(user: SpeedAppUser, hostname: string): TrackerStats {
   const uploadedBytes = requireBytes(user.uploaded, "uploaded", hostname)
   const downloadedBytes = requireBytes(user.downloaded, "downloaded", hostname)
   const userId = numeric(user.user_id) ?? numeric(user.id)
@@ -93,11 +93,11 @@ function fetchUser(
   hostname: string,
   token: string,
   options?: FetchOptions
-): Promise<ApimeUser> {
-  return adapterFetch<ApimeUser>(url, hostname, options, { Authorization: `Bearer ${token}` })
+): Promise<SpeedAppUser> {
+  return adapterFetch<SpeedAppUser>(url, hostname, options, { Authorization: `Bearer ${token}` })
 }
 
-export class ApimeAdapter implements TrackerAdapter {
+export class SpeedAppAdapter implements TrackerAdapter {
   async fetchStats(
     baseUrl: string,
     apiToken: string,
@@ -107,7 +107,7 @@ export class ApimeAdapter implements TrackerAdapter {
     const token = validateHeaderToken(apiToken)
     const hostname = new URL(baseUrl).hostname
     const data = await fetchUser(new URL(apiPath, baseUrl).toString(), hostname, token, options)
-    return parseApimeUser(data, hostname)
+    return parseSpeedAppUser(data, hostname)
   }
 
   async fetchRaw(
@@ -126,7 +126,7 @@ export class ApimeAdapter implements TrackerAdapter {
           label: "User Stats",
           endpoint,
           data,
-          error: pollError(() => parseApimeUser(data, hostname)),
+          error: pollError(() => parseSpeedAppUser(data, hostname)),
         },
       ]
     } catch (err) {

@@ -1,10 +1,10 @@
-// src/lib/tracker-platforms/__tests__/apime.test.ts
+// src/lib/tracker-platforms/__tests__/speedapp.test.ts
 //
 // RetroFlix and SpeedApp share one API: GET /api/me behind a Bearer token,
 // with the class as a numeric id. The key sets below are the ones each site
 // sent when the adapter was written in November 2026. Every value is invented.
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { ApimeAdapter } from "../adapters/apime"
+import { SpeedAppAdapter } from "../adapters/speedapp"
 
 const HOST = "speedapp.example"
 const BASE = `https://${HOST}`
@@ -47,13 +47,13 @@ beforeEach(() => {
   vi.restoreAllMocks()
 })
 
-describe("ApimeAdapter.fetchStats", () => {
+describe("SpeedAppAdapter.fetchStats", () => {
   it("maps SpeedApp's response and sends the token as Bearer", async () => {
     const fetchSpy = vi
       .spyOn(global, "fetch")
       .mockImplementation(async () => jsonResponse(SPEEDAPP_RESPONSE))
 
-    const stats = await new ApimeAdapter().fetchStats(BASE, TOKEN, "/api/me")
+    const stats = await new SpeedAppAdapter().fetchStats(BASE, TOKEN, "/api/me")
 
     const [url, init] = fetchSpy.mock.calls[0]
     expect(String(url)).toBe(`${BASE}/api/me`)
@@ -74,7 +74,7 @@ describe("ApimeAdapter.fetchStats", () => {
   it("reads RetroFlix's bonus spelling and avatar, and nothing it does not send", async () => {
     vi.spyOn(global, "fetch").mockImplementation(async () => jsonResponse(RETROFLIX_RESPONSE))
 
-    const stats = await new ApimeAdapter().fetchStats(BASE, TOKEN, "/api/me")
+    const stats = await new SpeedAppAdapter().fetchStats(BASE, TOKEN, "/api/me")
 
     expect(stats.group).toBe("3")
     expect(stats.seedbonus).toBe(77.5)
@@ -90,7 +90,7 @@ describe("ApimeAdapter.fetchStats", () => {
   it("reports what neither site sends as null", async () => {
     vi.spyOn(global, "fetch").mockImplementation(async () => jsonResponse(SPEEDAPP_RESPONSE))
 
-    const stats = await new ApimeAdapter().fetchStats(BASE, TOKEN, "/api/me")
+    const stats = await new SpeedAppAdapter().fetchStats(BASE, TOKEN, "/api/me")
 
     expect(stats.leechingCount).toBeNull()
     expect(stats.requiredRatio).toBeNull()
@@ -104,7 +104,7 @@ describe("ApimeAdapter.fetchStats", () => {
       .mockImplementationOnce(async () => jsonResponse(rest))
       .mockImplementationOnce(async () => jsonResponse({ ...SPEEDAPP_RESPONSE, warned: 1 }))
 
-    const adapter = new ApimeAdapter()
+    const adapter = new SpeedAppAdapter()
     expect((await adapter.fetchStats(BASE, TOKEN, "/api/me")).warned).toBe(true)
     expect((await adapter.fetchStats(BASE, TOKEN, "/api/me")).warned).toBe(false)
     expect((await adapter.fetchStats(BASE, TOKEN, "/api/me")).warned).toBeNull()
@@ -117,7 +117,7 @@ describe("ApimeAdapter.fetchStats", () => {
       .mockImplementationOnce(async () => jsonResponse(RETROFLIX_RESPONSE))
       .mockImplementationOnce(async () => jsonResponse(rest))
 
-    const adapter = new ApimeAdapter()
+    const adapter = new SpeedAppAdapter()
     expect((await adapter.fetchStats(BASE, TOKEN, "/api/me")).remoteUserId).toBe(12345)
     expect((await adapter.fetchStats(BASE, TOKEN, "/api/me")).remoteUserId).toBeUndefined()
   })
@@ -128,7 +128,7 @@ describe("ApimeAdapter.fetchStats", () => {
       .mockImplementationOnce(async () => jsonResponse(rest))
       .mockImplementationOnce(async () => jsonResponse({ ...rest, class: "  " }))
 
-    const adapter = new ApimeAdapter()
+    const adapter = new SpeedAppAdapter()
     expect((await adapter.fetchStats(BASE, TOKEN, "/api/me")).group).toBeNull()
     expect((await adapter.fetchStats(BASE, TOKEN, "/api/me")).group).toBeNull()
   })
@@ -138,7 +138,7 @@ describe("ApimeAdapter.fetchStats", () => {
       jsonResponse({ ...SPEEDAPP_RESPONSE, downloaded: 0 })
     )
 
-    const stats = await new ApimeAdapter().fetchStats(BASE, TOKEN, "/api/me")
+    const stats = await new SpeedAppAdapter().fetchStats(BASE, TOKEN, "/api/me")
 
     expect(stats.ratio).toBe(Number.POSITIVE_INFINITY)
   })
@@ -149,7 +149,7 @@ describe("ApimeAdapter.fetchStats", () => {
       const { [field]: _omitted, ...rest } = SPEEDAPP_RESPONSE
       vi.spyOn(global, "fetch").mockImplementation(async () => jsonResponse(rest))
 
-      await expect(new ApimeAdapter().fetchStats(BASE, TOKEN, "/api/me")).rejects.toThrow(
+      await expect(new SpeedAppAdapter().fetchStats(BASE, TOKEN, "/api/me")).rejects.toThrow(
         `Unexpected response from ${HOST}`
       )
     }
@@ -160,7 +160,7 @@ describe("ApimeAdapter.fetchStats", () => {
       jsonResponse({ ...SPEEDAPP_RESPONSE, uploaded: "" })
     )
 
-    await expect(new ApimeAdapter().fetchStats(BASE, TOKEN, "/api/me")).rejects.toThrow(HOST)
+    await expect(new SpeedAppAdapter().fetchStats(BASE, TOKEN, "/api/me")).rejects.toThrow(HOST)
   })
 
   it("rejects a refused token", async () => {
@@ -168,22 +168,22 @@ describe("ApimeAdapter.fetchStats", () => {
       jsonResponse({ error: true, message: "Unauthorized. Please authenticate." }, 401)
     )
 
-    await expect(new ApimeAdapter().fetchStats(BASE, TOKEN, "/api/me")).rejects.toThrow()
+    await expect(new SpeedAppAdapter().fetchStats(BASE, TOKEN, "/api/me")).rejects.toThrow()
   })
 
   it("refuses a token with a line break before any request", async () => {
     const fetchSpy = vi.spyOn(global, "fetch")
 
-    await expect(new ApimeAdapter().fetchStats(BASE, "abc\ndef", "/api/me")).rejects.toThrow()
+    await expect(new SpeedAppAdapter().fetchStats(BASE, "abc\ndef", "/api/me")).rejects.toThrow()
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 })
 
-describe("ApimeAdapter.fetchRaw", () => {
+describe("SpeedAppAdapter.fetchRaw", () => {
   it("returns the unmodified body", async () => {
     vi.spyOn(global, "fetch").mockImplementation(async () => jsonResponse(SPEEDAPP_RESPONSE))
 
-    const calls = await new ApimeAdapter().fetchRaw(BASE, TOKEN, "/api/me")
+    const calls = await new SpeedAppAdapter().fetchRaw(BASE, TOKEN, "/api/me")
 
     expect(calls).toEqual([
       { label: "User Stats", endpoint: "/api/me", data: SPEEDAPP_RESPONSE, error: null },
@@ -194,7 +194,7 @@ describe("ApimeAdapter.fetchRaw", () => {
     const { uploaded: _uploaded, ...rest } = SPEEDAPP_RESPONSE
     vi.spyOn(global, "fetch").mockImplementation(async () => jsonResponse(rest))
 
-    const calls = await new ApimeAdapter().fetchRaw(BASE, TOKEN, "/api/me")
+    const calls = await new SpeedAppAdapter().fetchRaw(BASE, TOKEN, "/api/me")
 
     expect(calls[0].data).toEqual(rest)
     expect(calls[0].error).toContain(`Unexpected response from ${HOST}`)
@@ -203,7 +203,7 @@ describe("ApimeAdapter.fetchRaw", () => {
   it("reports a failed request instead of throwing", async () => {
     vi.spyOn(global, "fetch").mockImplementation(async () => jsonResponse({}, 403))
 
-    const calls = await new ApimeAdapter().fetchRaw(BASE, TOKEN, "/api/me")
+    const calls = await new SpeedAppAdapter().fetchRaw(BASE, TOKEN, "/api/me")
 
     expect(calls[0].data).toBeNull()
     expect(calls[0].error).toBeTruthy()

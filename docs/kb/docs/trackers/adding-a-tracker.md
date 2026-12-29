@@ -112,7 +112,7 @@ Click the **+** button next to "Trackers" in the sidebar, or go to `/trackers/ne
     | ---------- | ------------ |
     | AnimeBytes | AB           |
 
-=== "APIME"
+=== "SpeedApp"
 
     | Name      | Abbreviation |
     | --------- | ------------ |
@@ -291,9 +291,9 @@ Location varies by platform:
     !!! warning "Unverified"
         TR4KER support hasn't been tested against a live account. If a poll fails or a stat looks wrong, open an issue naming the tracker.
 
-=== "APIME"
+=== "SpeedApp"
 
-    RetroFlix and SpeedApp share one API. Tracker Tracker sends your token as a Bearer credential to `/api/me`.
+    RetroFlix runs on SpeedApp's software, so both share one API. Tracker Tracker sends your token as a Bearer credential to `/api/me`.
 
     - **RetroFlix**: copy the API key from your account settings.
     - **SpeedApp**: create a personal token under **Settings → API tokens** and tick **Read basic profile info** (`profile.basic`). A token from the older `/api/login` flow, such as the one Prowlarr uses, only reaches the torrent endpoints.
@@ -382,7 +382,7 @@ REDacted and Phoenix Project return additional fields (warned status, join date,
 - Hit & Runs shows unknown for Elite Gamer and above, because those classes are HNR-immune.
 - Gold, not seedbonus: GGn calls the bonus currency "gold," which Tracker Tracker maps to the bonus points field.
 
-### APIME
+### SpeedApp
 
 RetroFlix and SpeedApp give you upload, download, ratio, buffer and bonus points. Seeding count, hit and runs, warned status and freeleech tokens depend on the site. They don't show a leeching count or a required ratio.
 

@@ -10,7 +10,7 @@ export const speedapp: TrackerRegistryEntry = {
   // Description and categories from Prowlarr's SpeedApp.cs definition.
   description: "Romanian private tracker for movies, TV and general releases.",
 
-  platform: "apime",
+  platform: "speedapp",
   apiPath: "/api/me",
   // Only a personal token (Settings > API tokens) with the "Read basic profile
   // info" (profile.basic) scope reaches /api/me. A token from the older

@@ -202,7 +202,7 @@ describe("TrackerSettingsSheet join date visibility", () => {
 describe("TrackerSettingsSheet token placeholder", () => {
   it("shows the registry entry's token placeholder", async () => {
     const user = userEvent.setup()
-    renderSheet({ ...RETROTOON, platformType: "apime", registrySlug: "speedapp" })
+    renderSheet({ ...RETROTOON, platformType: "speedapp", registrySlug: "speedapp" })
 
     await user.click(screen.getByRole("button", { name: "Change" }))
 
@@ -211,7 +211,7 @@ describe("TrackerSettingsSheet token placeholder", () => {
 
   it("keeps the sheet's generic placeholder without one", async () => {
     const user = userEvent.setup()
-    renderSheet({ ...RETROTOON, platformType: "apime", registrySlug: "retroflix" })
+    renderSheet({ ...RETROTOON, platformType: "speedapp", registrySlug: "retroflix" })
 
     await user.click(screen.getByRole("button", { name: "Change" }))
 
