@@ -23,6 +23,7 @@ import {
   credentialFormFor,
   EMPTY_CREDENTIAL_VALUES,
   validateCredentialValues,
+  withTokenPlaceholder,
 } from "@/lib/credential-forms"
 import { localDateStr } from "@/lib/formatters"
 import {
@@ -118,7 +119,9 @@ function AddTrackerDialog({ open, onClose, onAdded, heldSlugs }: AddTrackerDialo
   const trackerName = nickname.trim() || selectedEntry?.name || ""
 
   // Before a tracker is picked the dialog still shows a UNIT3D token field.
-  const credentialForm = selectedEntry ? credentialFormFor(selectedEntry) : CREDENTIAL_FORMS.unit3d
+  const credentialForm = selectedEntry
+    ? withTokenPlaceholder(credentialFormFor(selectedEntry), selectedEntry.tokenPlaceholder)
+    : CREDENTIAL_FORMS.unit3d
 
   function validate(): Record<string, string> {
     const next: Record<string, string> = {}

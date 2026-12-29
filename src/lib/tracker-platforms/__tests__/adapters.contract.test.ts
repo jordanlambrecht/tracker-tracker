@@ -26,6 +26,7 @@ const CREDENTIALS: Record<string, string> = {
   unit3d: CANARY,
   gazelle: CANARY,
   ggn: CANARY,
+  apime: CANARY,
   nebulance: CANARY,
   btn: CANARY,
   hawke: CANARY,
@@ -40,7 +41,6 @@ const CREDENTIALS: Record<string, string> = {
   torrentleech: JSON.stringify({ username: "someone", password: CANARY }),
   digitalcore: JSON.stringify({ uid: "54321", pass: CANARY }),
   luminance: JSON.stringify({ username: "someone", password: CANARY }),
-  apime: CANARY,
 }
 
 /**

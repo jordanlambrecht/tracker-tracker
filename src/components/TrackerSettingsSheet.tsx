@@ -30,6 +30,7 @@ import {
   credentialFormFor,
   EMPTY_CREDENTIAL_VALUES,
   validateCredentialValues,
+  withTokenPlaceholder,
 } from "@/lib/credential-forms"
 import { localDateStr } from "@/lib/formatters"
 import {
@@ -172,11 +173,12 @@ function TrackerSettingsSheet({ open, tracker, onClose, onUpdated }: TrackerSett
   // close, where MaskedSecret would hide it until the next save sent it.
   const [mouseholeToken, setMouseholeToken] = useState("")
   const [credentials, setCredentials] = useState<CredentialValues>(EMPTY_CREDENTIAL_VALUES)
-  const credentialForm = credentialFormFor({
+  const platformForm = credentialFormFor({
     platform: tracker.platformType,
     gazelleEnrich: registryEntry?.gazelleEnrich,
-    tokenPlaceholder: registryEntry?.tokenPlaceholder,
   })
+
+  const credentialForm = withTokenPlaceholder(platformForm, registryEntry?.tokenPlaceholder)
 
   const setCredentialField = useCallback((field: keyof CredentialValues, value: string) => {
     setCredentials((prev) => ({ ...prev, [field]: value }))

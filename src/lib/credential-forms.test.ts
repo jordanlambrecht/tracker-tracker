@@ -15,6 +15,7 @@ import {
   EMPTY_CREDENTIAL_VALUES,
   maxTokenLengthFor,
   validateCredentialValues,
+  withTokenPlaceholder,
 } from "./credential-forms"
 
 const UA = "Mozilla/5.0 (Test)"
@@ -55,23 +56,25 @@ describe("CREDENTIAL_FORMS coverage", () => {
   })
 })
 
-describe("credentialFormFor", () => {
+describe("withTokenPlaceholder", () => {
   it("puts a tracker's own token placeholder in the dialog and the sheet", () => {
-    const form = credentialFormFor({ platform: "apime", tokenPlaceholder: "Personal token" })
+    const form = withTokenPlaceholder(CREDENTIAL_FORMS.apime, "Personal token")
     expect(form.dialog.secret?.placeholder).toBe("Personal token")
     expect(form.sheet.secret?.placeholder).toBe("Personal token")
   })
 
   it("returns the platform form unchanged without a token placeholder", () => {
-    expect(credentialFormFor({ platform: "apime" })).toBe(CREDENTIAL_FORMS.apime)
+    expect(withTokenPlaceholder(CREDENTIAL_FORMS.apime, undefined)).toBe(CREDENTIAL_FORMS.apime)
   })
 
   it("leaves a non-token form alone", () => {
-    expect(credentialFormFor({ platform: "retrotoon", tokenPlaceholder: "Personal token" })).toBe(
+    expect(withTokenPlaceholder(CREDENTIAL_FORMS.retrotoon, "Personal token")).toBe(
       CREDENTIAL_FORMS.retrotoon
     )
   })
+})
 
+describe("credentialFormFor", () => {
   it("hides the Join Date for a gazelle tracker that enriches", () => {
     expect(credentialFormFor({ platform: "gazelle", gazelleEnrich: true }).hidesJoinDate).toBe(true)
   })
@@ -80,14 +83,14 @@ describe("credentialFormFor", () => {
     expect(credentialFormFor({ platform: "gazelle" }).hidesJoinDate).toBe(false)
   })
 
-  it("hides the Join Date field for exactly the platforms below", () => {
+  it("hides the Join Date field for exactly avistaz, c411, digitalcore, filelist, ggn, iptorrents, luminance, and retrotoon", () => {
     const hidden = VALID_PLATFORM_TYPES.filter((p) => CREDENTIAL_FORMS[p].hidesJoinDate)
     expect([...hidden].sort()).toEqual(
       [
-        "apime",
         "avistaz",
         "c411",
         "digitalcore",
+        "apime",
         "filelist",
         "ggn",
         "iptorrents",

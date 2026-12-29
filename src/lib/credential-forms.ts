@@ -1,6 +1,6 @@
 // src/lib/credential-forms.ts
 //
-// Functions: resolveFieldLabel, tokenForm, credentialFormFor, credentialFormForPlatform,
+// Functions: resolveFieldLabel, tokenForm, withTokenPlaceholder, credentialFormFor, credentialFormForPlatform,
 //            maxTokenLengthFor, cleanCookies, checkToken, checkCookies,
 //            validateCredentialValues, buildCredentialBlob
 
@@ -368,25 +368,16 @@ export const CREDENTIAL_FORMS = {
 
 /**
  * Enrichment is switched on per tracker rather than per platform, so whether a
- * Gazelle row hides the Join Date cannot be read from the table alone. The same
- * goes for a tracker's own token placeholder. The
+ * Gazelle row hides the Join Date cannot be read from the table alone. The
  * settings sheet passes a stored row's platform, so the lookup keeps the
  * unknown-platform fallback.
  */
 export function credentialFormFor(entry: {
   platform: PlatformType
   gazelleEnrich?: boolean
-  tokenPlaceholder?: string
 }): CredentialForm {
-  const base = credentialFormForPlatform(entry.platform)
-  const form = entry.gazelleEnrich ? { ...base, hidesJoinDate: true } : base
-  if (!entry.tokenPlaceholder || form.kind !== "token") return form
-  const placeholder = entry.tokenPlaceholder
-  return {
-    ...form,
-    dialog: { ...form.dialog, secret: { ...form.dialog.secret, placeholder } },
-    sheet: { ...form.sheet, secret: { ...form.sheet.secret, placeholder } },
-  }
+  const form = credentialFormForPlatform(entry.platform)
+  return entry.gazelleEnrich ? { ...form, hidesJoinDate: true } : form
 }
 
 /**
@@ -400,6 +391,19 @@ export function credentialFormForPlatform(platform: string): CredentialForm {
   // inherited function and skip the fallback.
   if (!Object.hasOwn(CREDENTIAL_FORMS, platform)) return CREDENTIAL_FORMS.custom
   return CREDENTIAL_FORMS[platform as PlatformType]
+}
+
+/** A token form with a tracker's own placeholder, for a token that needs explaining. */
+export function withTokenPlaceholder(
+  form: CredentialForm,
+  placeholder: string | undefined
+): CredentialForm {
+  if (!placeholder || form.kind !== "token") return form
+  return {
+    ...form,
+    dialog: { ...form.dialog, secret: { ...form.dialog.secret, placeholder } },
+    sheet: { ...form.sheet, secret: { ...form.sheet.secret, placeholder } },
+  }
 }
 
 /**
