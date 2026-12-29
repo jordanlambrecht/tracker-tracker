@@ -13,13 +13,13 @@ export const VALID_PLATFORM_TYPES = [
   "btn",
   "iptorrents",
   "torrentleech",
+  "torrenttrader",
   "hawke",
   "retrotoon",
   "tr4ker",
   "c411",
   "animebytes",
   "luminance",
-  "torrenttrader",
 ] as const
 export type PlatformType = (typeof VALID_PLATFORM_TYPES)[number]
 
@@ -37,13 +37,13 @@ export const DEFAULT_API_PATHS: Record<string, string> = {
   btn: "/",
   iptorrents: "/profile",
   torrentleech: "/profile",
+  torrenttrader: "/account.php",
   hawke: "/api/profile",
   retrotoon: "/userdetails.php",
   tr4ker: "/api/me",
   c411: "/api/user/profile",
   animebytes: "/api/stats/personal",
   luminance: "/user.php",
-  torrenttrader: "/account.php",
 }
 
 /**

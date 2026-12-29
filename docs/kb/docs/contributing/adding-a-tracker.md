@@ -67,10 +67,11 @@ Full template:
 //
 // Validator checks:
 //   - slug: lowercase letters and hyphens only
-//   - platform: "unit3d" | "gazelle" | "ggn" | "nebulance" | "mam" | "avistaz" | "digitalcore" | "filelist" | "btn" | "iptorrents" | "torrentleech" | "hawke" | "retrotoon" | "tr4ker" | "c411" | "animebytes" | "luminance" | "torrenttrader" | "custom"
+//   - platform: "unit3d" | "gazelle" | "ggn" | "nebulance" | "mam" | "avistaz" | "digitalcore" | "filelist" | "btn" | "iptorrents" | "torrentleech" | "hawke" | "retrotoon" | "tr4ker" | "c411" | "animebytes" | "luminance" | "custom"
 //   - apiPath must match platform default:
 //       unit3d   → "/api/user"
 //       gazelle  → "/ajax.php"
+//       torrenttrader → "/account.php"
 //       ggn      → "/api.php"
 //       avistaz  → "/profile"
 //   - url: the https origin only, no path, port or trailing slash
@@ -93,7 +94,7 @@ export const mytracker: TrackerRegistryEntry = {
   description: "TODO", // 1-2 sentence overview
 
   // ── Platform & API ──────────────────────────────────────────────────
-  platform: "unit3d", // "unit3d" | "gazelle" | "ggn" | "nebulance" | "mam" | "avistaz" | "digitalcore" | "filelist" | "btn" | "iptorrents" | "torrentleech" | "hawke" | "retrotoon" | "tr4ker" | "c411" | "animebytes" | "luminance" | "torrenttrader" | "custom"
+  platform: "unit3d", // "unit3d" | "gazelle" | "ggn" | "nebulance" | "mam" | "avistaz" | "digitalcore" | "filelist" | "btn" | "iptorrents" | "torrentleech" | "hawke" | "retrotoon" | "tr4ker" | "c411" | "animebytes" | "luminance" | "custom"
   // Platform-specific fields (uncomment for your platform):
   //   gazelleAuthStyle: "token",   // gazelle only. "token" | "raw"
   //   gazelleEnrich: true,         // gazelle only. Enables enrichment call
@@ -250,7 +251,7 @@ description: "The largest general music tracker (also has some software). Has an
 
 #### `platform`
 
-Type: `"unit3d" | "gazelle" | "ggn" | "nebulance" | "mam" | "avistaz" | "digitalcore" | "filelist" | "btn" | "iptorrents" | "torrentleech" | "hawke" | "retrotoon" | "tr4ker" | "c411" | "animebytes" | "luminance" | "torrenttrader" | "custom"`
+Type: `"unit3d" | "gazelle" | "ggn" | "nebulance" | "mam" | "avistaz" | "digitalcore" | "filelist" | "btn" | "iptorrents" | "torrentleech" | "hawke" | "retrotoon" | "tr4ker" | "c411" | "animebytes" | "luminance" | "custom"`
 
 Which adapter handles API requests. This tells the scheduler how to fetch stats. Pick the one that matches the tracker's software.
 
@@ -267,13 +268,13 @@ Which adapter handles API requests. This tells the scheduler how to fetch stats.
 | `"filelist"`     | FileList, cookie auth + profile scraping                    |
 | `"iptorrents"`   | IPTorrents, cookie auth + profile scraping                  |
 | `"torrentleech"` | TorrentLeech, username/password login + profile scraping    |
+| `"torrenttrader"` | TorrentTrader sites, cookie auth + account page scraping    |
 | `"hawke"`        | HawkeUno, API key against `/api/profile`                    |
 | `"retrotoon"`    | RetroToon World, cookie auth + profile scraping             |
 | `"tr4ker"`       | TR4KER, API key against `/api/me`                           |
 | `"c411"`         | C411, Bearer API key against `/api/user/profile`            |
 | `"animebytes"`   | AnimeBytes, key and username against `/api/stats/personal`  |
 | `"luminance"`    | Luminance, username/password login + profile scraping       |
-| `"torrenttrader"` | TorrentTrader sites, cookie auth + account page scraping    |
 | `"custom"`       | Placeholder, not implemented yet                            |
 
 #### `gazelleAuthStyle`

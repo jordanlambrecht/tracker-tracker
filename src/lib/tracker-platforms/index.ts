@@ -42,8 +42,8 @@ const adapters: Record<string, TrackerAdapter> = {
   mam: new MamAdapter(),
   nebulance: new NebulanceAdapter(),
   retrotoon: new RetrotoonAdapter(),
-  torrenttrader: new TorrentTraderAdapter(),
   torrentleech: new TorrentleechAdapter(),
+  torrenttrader: new TorrentTraderAdapter(),
   tr4ker: new Tr4kerAdapter(),
   unit3d: new Unit3dAdapter(),
 }

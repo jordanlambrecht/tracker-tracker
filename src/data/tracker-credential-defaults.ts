@@ -73,6 +73,7 @@ export const PLATFORM_CREDENTIAL_FIELDS: Partial<
   ],
   avistaz: [{ id: "api_key", label: "API key" }, { id: "pid", label: "PID" }, PASSKEY_FIELD],
   digitalcore: [{ id: "api_key", label: "API key" }, PASSKEY_FIELD],
+  torrenttrader: [{ id: "session_cookie", label: "Session cookie" }, PASSKEY_FIELD],
   btn: [{ id: "api_key", label: "API key" }, PASSKEY_FIELD, ...IRC_FIELDS],
   iptorrents: [
     { id: "session_cookie", label: "Session cookie" },
@@ -94,7 +95,6 @@ export const PLATFORM_CREDENTIAL_FIELDS: Partial<
     },
   ],
   luminance: [{ id: "username", label: "Username", secret: false }, PASSKEY_FIELD],
-  torrenttrader: [{ id: "session_cookie", label: "Session cookie" }, PASSKEY_FIELD],
   // `custom` is deliberately absent. It falls through to the universal fallback,
   // which is the only honest default for a tracker we know nothing about.
 }
