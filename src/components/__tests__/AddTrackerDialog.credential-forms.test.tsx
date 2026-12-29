@@ -79,6 +79,7 @@ describe("AddTrackerDialog join date visibility", () => {
     ["digitalcore", "DigitalCore.Club"],
     ["filelist", "FileList"],
     ["retrotoon", "RetroToon World"],
+    ["speedapp", "SpeedApp"],
     ["ggn", "GazelleGames"],
     ["iptorrents", "IPTorrents"],
     ["gazelle with enrichment", "Orpheus"],

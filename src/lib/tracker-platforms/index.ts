@@ -8,6 +8,10 @@ import "server-only"
 import type { Agent as HttpAgent } from "node:http"
 import type { TrackerRegistryEntry } from "@/data/tracker-registry"
 import { AnimeBytesAdapter } from "./adapters/animebytes"
+import { SpeedAppAdapter } from "./adapters/speedapp"
+
+// SpeedApp also covers RetroFlix, which runs the same software
+
 import { AvistazAdapter } from "./adapters/avistaz"
 import { BtnAdapter } from "./adapters/btn"
 import { C411Adapter } from "./adapters/c411"
@@ -38,6 +42,7 @@ const adapters: Record<string, TrackerAdapter> = {
   hawke: new HawkeAdapter(),
   iptorrents: new IptorrentsAdapter(),
   luminance: new LuminanceAdapter(),
+  speedapp: new SpeedAppAdapter(),
   mam: new MamAdapter(),
   nebulance: new NebulanceAdapter(),
   retrotoon: new RetrotoonAdapter(),
@@ -67,6 +72,7 @@ export function buildFetchOptions(opts: {
 
   if (entry.gazelleAuthStyle) fetchOptions.authStyle = entry.gazelleAuthStyle
   if (entry.gazelleEnrich) fetchOptions.enrich = true
+  if (entry.speedappClassNames) fetchOptions.speedappClassNames = entry.speedappClassNames
   if (entry.unit3dAuthStyle) fetchOptions.unit3dAuthStyle = entry.unit3dAuthStyle
   if (entry.nebulanceAuthParam) fetchOptions.nebulanceAuthParam = entry.nebulanceAuthParam
 

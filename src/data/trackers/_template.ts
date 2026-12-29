@@ -22,6 +22,7 @@
 //       unit3d   → "/api/user"
 //       gazelle  → "/ajax.php"
 //       ggn      → "/api.php"
+//       speedapp → "/api/me"
 //       avistaz  → "/profile"
 //   - url: the https origin only, no path, port or trailing slash
 //   - contentCategories: values must come from the allowed list above
@@ -47,6 +48,7 @@ export const mytracker: TrackerRegistryEntry = {
   // Platform-specific fields (uncomment for your platform):
   //   gazelleAuthStyle: "token",   // gazelle only. "token" | "raw"
   //   gazelleEnrich: true,         // gazelle only. Enables enrichment call
+  //   speedappClassNames: [],      // speedapp only. Class names, indexed by class id
   //   unit3dAuthStyle: "bearer",   // unit3d only. "bearer" | "query"
   apiPath: "/api/user", // unit3d: "/api/user" | gazelle: "/ajax.php" | ggn: "/api.php"
 

@@ -363,6 +363,7 @@ export const CREDENTIAL_FORMS = {
       },
     },
   },
+  speedapp: tokenForm("Personal API token with the Read basic profile info scope", true),
 } satisfies Record<PlatformType, CredentialForm>
 
 /**

@@ -112,6 +112,13 @@ Click the **+** button next to "Trackers" in the sidebar, or go to `/trackers/ne
     | ---------- | ------------ |
     | AnimeBytes | AB           |
 
+=== "SpeedApp"
+
+    | Name      | Abbreviation |
+    | --------- | ------------ |
+    | RetroFlix | RFX          |
+    | SpeedApp  | SP           |
+
 === "FileList"
 
     | Name     | Abbreviation |
@@ -284,6 +291,13 @@ Location varies by platform:
     !!! warning "Unverified"
         TR4KER support hasn't been tested against a live account. If a poll fails or a stat looks wrong, open an issue naming the tracker.
 
+=== "SpeedApp"
+
+    RetroFlix runs on SpeedApp's software, so both work the same way. On either site, create a personal token under **Settings → API tokens** and tick **Read basic profile info** (`profile.basic`). Tracker Tracker sends it as a Bearer credential to `/api/me`.
+
+    !!! warning "A token without the profile scope reads as an authentication failure"
+        The site refuses such a token with a 403, which shows as "Authentication failed". That includes RetroFlix tokens from before its move to the new software on 2026-12-21 and tokens from the older `/api/login` flow. Create a personal token with the scope ticked and replace the old one.
+
 === "C411"
 
     Create an API key on C411 and tick the **Profile (reading)** scope while you create it. A new key does not get that scope by default, and a key's scopes cannot be changed afterwards.
@@ -364,6 +378,10 @@ REDacted and Phoenix Project return additional fields (warned status, join date,
 - Seeding/leeching can show 0: GGn's API doesn't always expose these counts. That's normal.
 - Hit & Runs shows unknown for Elite Gamer and above, because those classes are HNR-immune.
 - Gold, not seedbonus: GGn calls the bonus currency "gold," which Tracker Tracker maps to the bonus points field.
+
+### SpeedApp
+
+RetroFlix and SpeedApp give you upload, download, ratio, buffer, bonus points, class, seeding count, hit and runs, warned status and freeleech tokens. They don't show a leeching count or a required ratio.
 
 ---
 

@@ -21,6 +21,8 @@ export interface FetchOptions {
   unit3dAuthStyle?: Unit3dAuthStyle
   nebulanceAuthParam?: NebulanceAuthParam
   enrich?: boolean
+  /** SpeedApp platform only. Class names, indexed by the class id the API sends. */
+  speedappClassNames?: readonly string[]
 }
 
 export interface TrackerAdapter {

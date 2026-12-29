@@ -26,6 +26,7 @@ const CREDENTIALS: Record<string, string> = {
   unit3d: CANARY,
   gazelle: CANARY,
   ggn: CANARY,
+  speedapp: CANARY,
   nebulance: CANARY,
   btn: CANARY,
   hawke: CANARY,

@@ -63,6 +63,7 @@ export const PLATFORM_CREDENTIAL_FIELDS: Partial<
   ggn: [{ id: "api_key", label: "API key" }, PASSKEY_FIELD, ...IRC_FIELDS],
   nebulance: [{ id: "api_key", label: "API key" }, PASSKEY_FIELD],
   animebytes: [{ id: "api_key", label: "API key" }, PASSKEY_FIELD, ...IRC_FIELDS],
+  speedapp: [{ id: "api_key", label: "API token" }, PASSKEY_FIELD],
   mam: [
     {
       id: "mam_id",

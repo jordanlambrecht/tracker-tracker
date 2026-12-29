@@ -137,6 +137,8 @@ export interface TrackerRegistryEntry {
   unit3dAuthStyle?: Unit3dAuthStyle
   /** Anthelion spells the key parameter without an underscore. Defaults to api_key. */
   nebulanceAuthParam?: NebulanceAuthParam
+  /** SpeedApp platform only. The site's class names, indexed by the class id its API sends. */
+  speedappClassNames?: readonly string[]
   /**
    * Which credential fields this tracker issues, overriding the platform defaults
    * in src/data/tracker-credential-defaults.ts. Resolve via

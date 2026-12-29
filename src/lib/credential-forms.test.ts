@@ -71,6 +71,7 @@ describe("credentialFormFor", () => {
         "avistaz",
         "c411",
         "digitalcore",
+        "speedapp",
         "filelist",
         "ggn",
         "iptorrents",

@@ -72,6 +72,7 @@ Full template:
 //       unit3d   → "/api/user"
 //       gazelle  → "/ajax.php"
 //       ggn      → "/api.php"
+//       speedapp → "/api/me"
 //       avistaz  → "/profile"
 //   - url: the https origin only, no path, port or trailing slash
 //   - contentCategories: values must come from the allowed list above
@@ -271,6 +272,7 @@ Which adapter handles API requests. This tells the scheduler how to fetch stats.
 | `"retrotoon"`    | RetroToon World, cookie auth + profile scraping             |
 | `"tr4ker"`       | TR4KER, API key against `/api/me`                           |
 | `"c411"`         | C411, Bearer API key against `/api/user/profile`            |
+| `"speedapp"`     | RetroFlix and SpeedApp, Bearer token against /api/me        |
 | `"animebytes"`   | AnimeBytes, key and username against `/api/stats/personal`  |
 | `"luminance"`    | Luminance, username/password login + profile scraping       |
 | `"custom"`       | Placeholder, not implemented yet                            |
@@ -314,6 +316,12 @@ unit3dAuthStyle: "bearer" // Blutopia (UNIT3D v8+)
 ```
 
 Only include this field for UNIT3D trackers.
+
+#### `speedappClassNames`
+
+Type: `string[]`, SpeedApp platform only
+
+The API sends the class as a number. Entry 0 is the name for class 0, entry 1 for class 1 and so on. A number past the end of the list is shown as sent.
 
 #### `apiPath`
 
